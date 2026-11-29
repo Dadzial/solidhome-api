@@ -33,7 +33,7 @@ class WeatherService {
    * @returns {Promise<IWeather>} Zwraca aktualne dane pogodowe dla domyślnego miasta.
    * @throws {Error} W przypadku braku klucza API lub błędu w odpowiedzi z OpenWeatherMap.
    */
-  public async getCurrentWeather(lang: 'pl' | 'en' = 'pl'): Promise<IWeather> {
+  public async getCurrentWeather(lang: 'pl' | 'en' = 'en'): Promise<IWeather> {
     const now = Date.now();
 
     if (this.cachedWeather && now - this.cachedAt < CACHE_TTL_MS) {
