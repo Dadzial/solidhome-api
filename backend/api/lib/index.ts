@@ -50,7 +50,7 @@ function createControllers(): Controller[] {
     hardwareStatusService,
   );
   const airService = new AirService(mqttService, sseService);
-  const weatherService = new WeatherService();
+  const weatherService = new WeatherService(sseService);
 
   return [
     new LightsController(

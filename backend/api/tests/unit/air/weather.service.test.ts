@@ -256,4 +256,81 @@ describe('WeatherService', () => {
       );
     });
   });
+
+  describe('broadcastWeather and periodic SSE broadcast', () => {
+    let sseServiceMock: {
+      broadcast: ReturnType<typeof vi.fn>;
+      activeSessionsCount: number;
+    };
+    let sseWeatherService: WeatherService;
+
+    beforeEach(() => {
+      sseServiceMock = {
+        broadcast: vi.fn(),
+        activeSessionsCount: 2,
+      };
+      sseWeatherService = new WeatherService(sseServiceMock as any, 10000);
+    });
+
+    afterEach(() => {
+      sseWeatherService.stopPeriodicBroadcast();
+    });
+
+    it('should broadcast weather_updated when active SSE sessions exist', async () => {
+      const fetchMock = vi.fn().mockResolvedValue({
+        ok: true,
+        json: vi.fn().mockResolvedValue(mockOpenWeatherResponse),
+      });
+      vi.stubGlobal('fetch', fetchMock);
+
+      await sseWeatherService.broadcastWeather();
+
+      expect(sseServiceMock.broadcast).toHaveBeenCalledTimes(1);
+      expect(sseServiceMock.broadcast).toHaveBeenCalledWith(
+        'air',
+        'weather_updated',
+        expect.objectContaining({
+          current: expect.objectContaining({ temperature: 14.3 }),
+          forecast: expect.objectContaining({ items: expect.any(Array) }),
+        }),
+      );
+    });
+
+    it('should skip broadcast when activeSessionsCount is 0', async () => {
+      sseServiceMock.activeSessionsCount = 0;
+      const fetchMock = vi.fn();
+      vi.stubGlobal('fetch', fetchMock);
+
+      await sseWeatherService.broadcastWeather();
+
+      expect(sseServiceMock.broadcast).not.toHaveBeenCalled();
+      expect(fetchMock).not.toHaveBeenCalled();
+    });
+
+    it('should trigger broadcastWeather periodically via setInterval', async () => {
+      const fetchMock = vi.fn().mockResolvedValue({
+        ok: true,
+        json: vi.fn().mockResolvedValue(mockOpenWeatherResponse),
+      });
+      vi.stubGlobal('fetch', fetchMock);
+
+      expect(sseServiceMock.broadcast).not.toHaveBeenCalled();
+
+      await vi.advanceTimersByTimeAsync(10000);
+
+      expect(sseServiceMock.broadcast).toHaveBeenCalledTimes(1);
+    });
+
+    it('should not throw when broadcastWeather fails', async () => {
+      const fetchMock = vi.fn().mockResolvedValue({
+        ok: false,
+        status: 500,
+        text: vi.fn().mockResolvedValue('Internal error'),
+      });
+      vi.stubGlobal('fetch', fetchMock);
+
+      await expect(sseWeatherService.broadcastWeather()).resolves.toBeUndefined();
+      expect(sseServiceMock.broadcast).not.toHaveBeenCalled();
+    });
+  });
 });

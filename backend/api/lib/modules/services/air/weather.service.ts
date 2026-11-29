@@ -2,6 +2,7 @@ import { config } from '../../../config';
 import { IWeather } from '../../models/air/weather.model';
 import { IWeatherForecast, IWeatherForecastItem } from '../../models/air/weather-forecast.model';
 import logger from '../../../utils/logger';
+import SseService from '../sse/sse.service';
 
 /** Czas życia danych pogodowych w pamięci podręcznej (10 minut). */
 const CACHE_TTL_MS = 10 * 60 * 1000;
@@ -26,17 +27,96 @@ class WeatherService {
   /** Znacznik czasu ostatniego pobrania prognozy pogody. */
   private cachedForecastAt = 0;
 
+  /** Uchwyt cyklicznego interwału rozgłaszania danych pogodowych przez SSE */
+  private broadcastInterval: NodeJS.Timeout | null = null;
+
+  /**
+   * @constructor
+   * @param sseService - Opcjonalny serwis odpowiedzialny za obsługę Server-Sent Events.
+   * @param broadcastIntervalMs - Interwał cyklicznego rozgłaszania danych pogodowych w ms (domyślnie 10 minut).
+   */
+  constructor(
+    private sseService?: SseService,
+    broadcastIntervalMs = CACHE_TTL_MS,
+  ) {
+    this.startPeriodicBroadcast(broadcastIntervalMs);
+  }
+
+  /**
+   * Uruchamia cykliczny broadcast danych pogodowych przez SSE.
+   *
+   * @private
+   * @param intervalMs - Czas pomiędzy kolejnymi rozgłoszeniami w milisekundach.
+   * @returns {void}
+   */
+  private startPeriodicBroadcast(intervalMs: number): void {
+    if (!this.sseService) {
+      return;
+    }
+
+    this.broadcastInterval = setInterval(() => {
+      void this.broadcastWeather();
+    }, intervalMs);
+
+    if (this.broadcastInterval?.unref) {
+      this.broadcastInterval.unref();
+    }
+  }
+
+  /**
+   * Zatrzymuje cykliczny interwał rozgłaszania danych pogodowych przez SSE.
+   *
+   * @returns {void}
+   */
+  public stopPeriodicBroadcast(): void {
+    if (this.broadcastInterval) {
+      clearInterval(this.broadcastInterval);
+      this.broadcastInterval = null;
+    }
+  }
+
+  /**
+   * Pobiera bieżące dane pogodowe i prognozę, a następnie rozgłasza je przez SSE,
+   * jeśli istnieje co najmniej jedna aktywna sesja SSE.
+   *
+   * @returns {Promise<void>}
+   */
+  public async broadcastWeather(): Promise<void> {
+    if (!this.sseService || this.sseService.activeSessionsCount === 0) {
+      return;
+    }
+
+    try {
+      const [current, forecast] = await Promise.all([
+        this.getCurrentWeather('en', true),
+        this.getWeatherForecast('en'),
+      ]);
+
+      this.sseService.broadcast('air', 'weather_updated', {
+        current,
+        forecast,
+      });
+      logger.info('Broadcasted weather update via SSE');
+    } catch (error) {
+      logger.error('Error broadcasting weather update via SSE:', error);
+    }
+  }
+
   /**
    * Pobiera aktualne dane pogodowe dla domyślnego miasta z serwisu OpenWeatherMap.
    *
-   * @param lang
+   * @param lang - Kod języka opisów pogody ('pl' | 'en').
+   * @param forceRefresh - Wymuszenie pominięcia pamięci podręcznej i pobrania świeżych danych.
    * @returns {Promise<IWeather>} Zwraca aktualne dane pogodowe dla domyślnego miasta.
    * @throws {Error} W przypadku braku klucza API lub błędu w odpowiedzi z OpenWeatherMap.
    */
-  public async getCurrentWeather(lang: 'pl' | 'en' = 'en'): Promise<IWeather> {
+  public async getCurrentWeather(
+    lang: 'pl' | 'en' = 'en',
+    forceRefresh = false,
+  ): Promise<IWeather> {
     const now = Date.now();
 
-    if (this.cachedWeather && now - this.cachedAt < CACHE_TTL_MS) {
+    if (!forceRefresh && this.cachedWeather && now - this.cachedAt < CACHE_TTL_MS) {
       return this.cachedWeather;
     }
 
@@ -89,13 +169,21 @@ class WeatherService {
    * Pobiera prognozę pogody co 3 godziny (najbliższe 24h) dla domyślnego miasta z OpenWeatherMap.
    *
    * @param lang - Kod języka opisów pogody ('pl' | 'en').
+   * @param forceRefresh - Wymuszenie pominięcia pamięci podręcznej i pobrania świeżych danych.
    * @returns {Promise<IWeatherForecast>}
    * @throws {Error} W przypadku braku konfiguracji lub błędu z OpenWeatherMap.
    */
-  public async getWeatherForecast(lang: 'pl' | 'en' = 'pl'): Promise<IWeatherForecast> {
+  public async getWeatherForecast(
+    lang: 'pl' | 'en' = 'en',
+    forceRefresh = false,
+  ): Promise<IWeatherForecast> {
     const now = Date.now();
 
-    if (this.cachedForecast && now - this.cachedForecastAt < FORECAST_CACHE_TTL_MS) {
+    if (
+      !forceRefresh &&
+      this.cachedForecast &&
+      now - this.cachedForecastAt < FORECAST_CACHE_TTL_MS
+    ) {
       return this.cachedForecast;
     }
 
