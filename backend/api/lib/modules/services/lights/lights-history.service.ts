@@ -92,7 +92,6 @@ class LightsHistoryService {
    * Pobiera ostatnie 20 wpisów historii świateł i rozgłasza je przez SSE,
    * jeśli istnieje co najmniej jedna aktywna sesja SSE.
    *
-   * @private
    * @returns {Promise<void>}
    */
   private async broadcastHistory(): Promise<void> {

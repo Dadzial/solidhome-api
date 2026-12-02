@@ -28,6 +28,15 @@ export const DEFAULT_LIGHTS = [
  * oraz delegowanie zdarzeń przełączeń do serwisu historii i naliczania energii.
  */
 class LightsControlService {
+  /** Minimalny odstęp (w ms) pomiędzy kolejnymi publikacjami `lights/set` do mikrokontrolera. */
+  private readonly mqttPublishIntervalMs = 80;
+
+  /** Kolejka FIFO zadań publikacji MQTT zapobiegająca zalaniu bufora płytki przy przełączaniu wielu lamp naraz. */
+  private mqttPublishQueue: Array<() => void> = [];
+
+  /** Flaga informująca, czy okno czasowe kolejki MQTT jest aktywne. */
+  private isProcessingMqttQueue = false;
+
   /**
    * @constructor
    * @param lightsHistoryService - Serwis odpowiedzialny za rejestrowanie historii zdarzeń przełączeń świateł.
@@ -107,11 +116,7 @@ class LightsControlService {
       }
 
       if (this.mqttService) {
-        this.mqttService.publish('lights/set', {
-          name,
-          state: newState,
-          [name]: newState,
-        });
+        this.enqueueLightMqttPublish(name, newState);
       }
       if (this.sseService) {
         this.sseService.broadcast('lights', 'light_updated', {
@@ -121,6 +126,53 @@ class LightsControlService {
       }
     }
     return light;
+  }
+
+  /**
+   * Kolejkuje publikację zmiany stanu lampy do brokera MQTT z zachowaniem odstępu między wiadomościami,
+   * aby zapobiec gubieniu pakietów przez mikrokontroler podczas przełączania wielu lamp jednocześnie.
+   *
+   * @param name - Nazwa przełączanego światła.
+   * @param state - Nowy stan zasilania (0 lub 1).
+   * @returns {void}
+   */
+  private enqueueLightMqttPublish(name: string, state: number): void {
+    this.mqttPublishQueue.push(() => {
+      this.mqttService?.publish('lights/set', {
+        name,
+        state,
+        [name]: state,
+      });
+    });
+
+    if (!this.isProcessingMqttQueue) {
+      this.processMqttQueue();
+    }
+  }
+
+  /**
+   * Przetwarza kolejne zadanie z kolejki publikacji MQTT i planuje następne z odstępem `mqttPublishIntervalMs`.
+    * Jeśli kolejka jest pusta, ustawia flagę `isProcessingMqttQueue` na false.
+   *
+   * @returns {void}
+   */
+  private processMqttQueue(): void {
+    const task = this.mqttPublishQueue.shift();
+    if (!task) {
+      this.isProcessingMqttQueue = false;
+      return;
+    }
+
+    this.isProcessingMqttQueue = true;
+    task();
+
+    setTimeout(() => {
+      if (this.mqttPublishQueue.length > 0) {
+        this.processMqttQueue();
+      } else {
+        this.isProcessingMqttQueue = false;
+      }
+    }, this.mqttPublishIntervalMs);
   }
 }
 

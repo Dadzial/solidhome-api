@@ -114,5 +114,43 @@ describe('LightsControlService', () => {
         'Light with "swimming_pool" not found',
       );
     });
+
+    it('should space out MQTT publish calls when multiple lights are updated concurrently', async () => {
+      vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+      try {
+        await Promise.all([
+          service.updateLightState('living_room', 1),
+          service.updateLightState('kitchen', 1),
+          service.updateLightState('garage', 1),
+        ]);
+
+        expect(mockMqttService.publish).toHaveBeenCalledTimes(1);
+        expect(mockMqttService.publish).toHaveBeenLastCalledWith('lights/set', {
+          name: 'living_room',
+          state: 1,
+          living_room: 1,
+        });
+
+        vi.advanceTimersByTime(80);
+        expect(mockMqttService.publish).toHaveBeenCalledTimes(2);
+        expect(mockMqttService.publish).toHaveBeenLastCalledWith('lights/set', {
+          name: 'kitchen',
+          state: 1,
+          kitchen: 1,
+        });
+
+        vi.advanceTimersByTime(80);
+        expect(mockMqttService.publish).toHaveBeenCalledTimes(3);
+        expect(mockMqttService.publish).toHaveBeenLastCalledWith('lights/set', {
+          name: 'garage',
+          state: 1,
+          garage: 1,
+        });
+
+        vi.advanceTimersByTime(80);
+      } finally {
+        vi.useRealTimers();
+      }
+    });
   });
 });

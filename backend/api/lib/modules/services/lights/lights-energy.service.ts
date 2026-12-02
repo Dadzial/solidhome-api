@@ -87,7 +87,6 @@ class LightsEnergyService {
    * Uruchamia cykliczny broadcast statystyk energii przez SSE.
    * Wysyła aktualizację tylko wtedy, gdy co najmniej jeden klient SSE jest połączony.
    *
-   * @private
    * @param intervalMs - Czas pomiędzy kolejnymi rozgłoszeniami w milisekundach.
    * @returns {void}
    */
