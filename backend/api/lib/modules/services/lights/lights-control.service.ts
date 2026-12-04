@@ -152,7 +152,7 @@ class LightsControlService {
 
   /**
    * Przetwarza kolejne zadanie z kolejki publikacji MQTT i planuje następne z odstępem `mqttPublishIntervalMs`.
-    * Jeśli kolejka jest pusta, ustawia flagę `isProcessingMqttQueue` na false.
+   * Jeśli kolejka jest pusta, ustawia flagę `isProcessingMqttQueue` na false.
    *
    * @returns {void}
    */
