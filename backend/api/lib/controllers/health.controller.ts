@@ -33,11 +33,11 @@ class HealthController implements Controller {
    * Zwraca status 200 OK z informacją, że SolidHome API działa poprawnie.
    * @route GET /
    * @access Public
-   * @param req - Obiekt żądania Express
+   * @param _req - Obiekt żądania Express (nieużywane)
    * @param res - Obiekt odpowiedzi Express
    * @returns void
    */
-  private healthCheck = (req: Request, res: Response): void => {
+  private healthCheck = (_req: Request, res: Response): void => {
     res.status(200).json({ status: 'ok', message: 'SolidHome API is running' });
   };
 }
