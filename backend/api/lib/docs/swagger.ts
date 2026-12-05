@@ -32,6 +32,12 @@ export const swaggerDocument = {
       description: 'Reguły automatycznego włączania/wyłączania świateł',
     },
     { name: 'Oświetlenie - Sceny', description: 'Zdefiniowane profile i sceny oświetleniowe' },
+    { name: 'Wejścia - Sterowanie', description: 'Pobieranie i zmiana stanu bram oraz drzwi' },
+    { name: 'Wejścia - Historia', description: 'Rejestr zdarzeń otwierania i zamykania wejść' },
+    {
+      name: 'Wejścia - Harmonogram',
+      description: 'Reguły automatycznego otwierania/zamykania wejść',
+    },
     { name: 'Zdarzenia (SSE)', description: 'Strumień Server-Sent Events w czasie rzeczywistym' },
     {
       name: 'System (Sprzęt IoT)',
@@ -626,6 +632,195 @@ export const swaggerDocument = {
           200: { description: 'Scena usunięta pomyślnie' },
           400: { description: 'Nieprawidłowy format ID' },
           404: { description: 'Scena nie znaleziona' },
+        },
+      },
+    },
+
+    '/api/entrances/status/app': {
+      get: {
+        tags: ['Wejścia - Sterowanie'],
+        summary: 'Pobiera stan wszystkich wejść dla aplikacji',
+        responses: {
+          200: {
+            description: 'Lista zarejestrowanych wejść wraz ze statusem otwarcia',
+            content: {
+              'application/json': {
+                schema: {
+                  type: 'array',
+                  items: {
+                    type: 'object',
+                    properties: {
+                      name: { type: 'string', example: 'garage_gate' },
+                      state: { type: 'number', enum: [0, 1], example: 0 },
+                    },
+                  },
+                },
+              },
+            },
+          },
+          401: { description: 'Wymagana autoryzacja Bearer JWT' },
+        },
+      },
+    },
+
+    '/api/entrances/update': {
+      post: {
+        tags: ['Wejścia - Sterowanie'],
+        summary: 'Przełącza stan pojedynczego wejścia (otwórz / zamknij)',
+        requestBody: {
+          required: true,
+          content: {
+            'application/json': {
+              schema: {
+                type: 'object',
+                required: ['name', 'state'],
+                properties: {
+                  name: { type: 'string', example: 'garage_gate' },
+                  state: {
+                    type: 'number',
+                    enum: [0, 1],
+                    description: '1 = Otwarte, 0 = Zamknięte',
+                    example: 1,
+                  },
+                },
+              },
+            },
+          },
+        },
+        responses: {
+          200: { description: 'Stan wejścia zaktualizowany pomyślnie' },
+          400: { description: 'Nieprawidłowa nazwa wejścia lub stan' },
+          401: { description: 'Brak autoryzacji' },
+          503: { description: 'Sterownik wejść jest odłączony od zasilania' },
+        },
+      },
+    },
+
+    '/api/entrances/history': {
+      get: {
+        tags: ['Wejścia - Historia'],
+        summary: 'Pobiera historię otwierania i zamykania wejść',
+        parameters: [
+          {
+            name: 'limit',
+            in: 'query',
+            description: 'Maksymalna liczba zwracanych wpisów',
+            required: false,
+            schema: { type: 'integer', example: 40 },
+          },
+        ],
+        responses: {
+          200: { description: 'Lista wpisów historii wejść' },
+          401: { description: 'Brak autoryzacji' },
+        },
+      },
+    },
+
+    '/api/entrances/history/reset': {
+      delete: {
+        tags: ['Wejścia - Historia'],
+        summary: 'Czyści całą historię zdarzeń wejść',
+        responses: {
+          200: { description: 'Historia została pomyślnie wyczyszczona' },
+          401: { description: 'Brak autoryzacji' },
+        },
+      },
+    },
+
+    '/api/entrances/rules': {
+      get: {
+        tags: ['Wejścia - Harmonogram'],
+        summary: 'Pobiera listę wszystkich reguł harmonogramu wejść',
+        responses: {
+          200: { description: 'Lista aktywnych i nieaktywnych reguł harmonogramu' },
+          401: { description: 'Brak autoryzacji' },
+        },
+      },
+      post: {
+        tags: ['Wejścia - Harmonogram'],
+        summary: 'Tworzy nową regułę harmonogramu wejść',
+        requestBody: {
+          required: true,
+          content: {
+            'application/json': {
+              schema: {
+                type: 'object',
+                required: ['name', 'days', 'startTime', 'endTime'],
+                properties: {
+                  name: { type: 'string', example: 'Otwarcie bramy rano' },
+                  days: {
+                    type: 'array',
+                    items: { type: 'integer', minimum: 0, maximum: 6 },
+                    example: [1, 2, 3, 4, 5],
+                    description: 'Dni tygodnia (0 = niedziela, 1 = poniedziałek, ...)',
+                  },
+                  startTime: { type: 'string', example: '07:00' },
+                  endTime: { type: 'string', example: '08:00' },
+                  entrances: {
+                    type: 'array',
+                    items: { type: 'string' },
+                    example: ['garage_gate'],
+                  },
+                },
+              },
+            },
+          },
+        },
+        responses: {
+          201: { description: 'Reguła utworzona pomyślnie' },
+          400: { description: 'Błąd walidacji danych reguły' },
+          401: { description: 'Brak autoryzacji' },
+        },
+      },
+    },
+
+    '/api/entrances/rules/{id}': {
+      put: {
+        tags: ['Wejścia - Harmonogram'],
+        summary: 'Włącza lub wyłącza wybraną regułę harmonogramu wejść',
+        parameters: [
+          {
+            name: 'id',
+            in: 'path',
+            required: true,
+            description: 'Identyfikator reguły (ObjectId)',
+            schema: { type: 'string', example: '6af9d1abcdb04ad922bb2b8b' },
+          },
+        ],
+        requestBody: {
+          content: {
+            'application/json': {
+              schema: {
+                type: 'object',
+                properties: {
+                  active: { type: 'boolean', example: false },
+                },
+              },
+            },
+          },
+        },
+        responses: {
+          200: { description: 'Status reguły zaktualizowany' },
+          400: { description: 'Nieprawidłowy format ID' },
+          404: { description: 'Reguła nie znaleziona' },
+        },
+      },
+      delete: {
+        tags: ['Wejścia - Harmonogram'],
+        summary: 'Usuwa wybraną regułę harmonogramu wejść',
+        parameters: [
+          {
+            name: 'id',
+            in: 'path',
+            required: true,
+            description: 'Identyfikator reguły (ObjectId)',
+            schema: { type: 'string', example: '6af9d1abcdb04ad922bb2b8b' },
+          },
+        ],
+        responses: {
+          200: { description: 'Reguła usunięta pomyślnie' },
+          400: { description: 'Nieprawidłowy format ID' },
+          404: { description: 'Reguła nie znaleziona' },
         },
       },
     },
