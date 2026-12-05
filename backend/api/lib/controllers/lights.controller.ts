@@ -242,7 +242,7 @@ class LightsController implements Controller {
     } catch (error) {
       if (error instanceof Error && error.message === 'hardware_offline') {
         logger.warn(`Rejected light update for "${name}": hardware board is offline`);
-        res.status(503).json({ message: 'Sterownik oświetlenia jest odłączony od zasilania' });
+        res.status(503).json({ message: 'Hardware board is offline' });
         return;
       }
       logger.error(`Error updating light state for "${name}"`, error);
@@ -325,7 +325,7 @@ class LightsController implements Controller {
 
   /**
    * Przełącza lub aktualizuje status aktywności sceny oświetlenia.
-   * @route PUT /api/lights/scenes/:id
+   * @route PUT /api/lights/scenes/:idF
    * @access Private (wymaga tokenu JWT)
    * @param req - Zapytanie Express z parametrem :id i opcjonalnym ciałem { active?: boolean }
    * @param res - Odpowiedź ze zaktualizowaną sceną

@@ -37,11 +37,11 @@ class LightsHistoryService {
         state,
         userId,
       });
-      logger.info(`[LightsHistoryService] Saved history entry: ${name} -> state: ${state}`);
+      logger.info(`Saved history entry: ${name} -> state: ${state}`);
       await this.broadcastHistory();
       return entry;
     } catch (error) {
-      logger.error(`[LightsHistoryService] Error saving history entry for ${name}:`, error);
+      logger.error(`Error saving history entry for ${name}:`, error);
       throw error;
     }
   }

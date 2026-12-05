@@ -29,7 +29,7 @@ class LightsScenesService {
     try {
       return await LightSceneModel.find().sort({ createdAt: -1 }).lean();
     } catch (error) {
-      logger.error('[LightsScenesService] Error fetching scenes:', error);
+      logger.error('Error fetching scenes:', error);
       throw error;
     }
   }
@@ -49,10 +49,10 @@ class LightsScenesService {
         active: false,
         userId: data.userId,
       });
-      logger.info(`[LightsScenesService] Created new scene "${scene.name}" (${scene._id})`);
+      logger.info(`Created new scene "${scene.name}" (${scene._id})`);
       return scene;
     } catch (error) {
-      logger.error('[LightsScenesService] Error creating scene:', error);
+      logger.error('Error creating scene:', error);
       throw error;
     }
   }
@@ -75,12 +75,10 @@ class LightsScenesService {
       }
       scene.active = typeof active === 'boolean' ? active : !scene.active;
       await scene.save();
-      logger.info(
-        `[LightsScenesService] Toggled scene "${scene.name}" (${scene._id}) active: ${scene.active}`,
-      );
+      logger.info(`Toggled scene "${scene.name}" (${scene._id}) active: ${scene.active}`);
       return scene;
     } catch (error) {
-      logger.error(`[LightsScenesService] Error toggling scene ${id}:`, error);
+      logger.error(`Error toggling scene ${id}:`, error);
       throw error;
     }
   }
@@ -98,12 +96,12 @@ class LightsScenesService {
       }
       const result = await LightSceneModel.findByIdAndDelete(id);
       if (result) {
-        logger.info(`[LightsScenesService] Deleted scene "${result.name}" (${id})`);
+        logger.info(`Deleted scene "${result.name}" (${id})`);
         return true;
       }
       return false;
     } catch (error) {
-      logger.error(`[LightsScenesService] Error deleting scene ${id}:`, error);
+      logger.error(`Error deleting scene ${id}:`, error);
       throw error;
     }
   }

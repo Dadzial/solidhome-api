@@ -24,6 +24,9 @@ import SseService from './modules/services/sse/sse.service';
 import HardwareStatusService from './modules/services/hardware/hardware-status.service';
 import AirService from './modules/services/air/air.service';
 import WeatherService from './modules/services/air/weather.service';
+import EntrancesService from './modules/services/entrances/entrances.service';
+import EntrancesHistoryService from './modules/services/entrances/entrances-history.service';
+import EntrancesScheduleService from './modules/services/entrances/entrances-schedule.service';
 
 /**
  * Fabryka inicjalizująca instancje serwisów oraz wstrzykująca je jako zależności do kontrolerów.
@@ -52,6 +55,14 @@ function createControllers(): Controller[] {
   );
   const airService = new AirService(mqttService, sseService);
   const weatherService = new WeatherService(sseService);
+  const entrancesHistoryService = new EntrancesHistoryService(sseService);
+  const entrancesScheduleService = new EntrancesScheduleService();
+  const entrancesService = new EntrancesService(
+    entrancesHistoryService,
+    mqttService,
+    sseService,
+    hardwareStatusService,
+  );
 
   return [
     new LightsController(
@@ -61,7 +72,7 @@ function createControllers(): Controller[] {
       lightsScheduleService,
       lightsScenesService,
     ),
-    new EntrancesController(),
+    new EntrancesController(entrancesService, entrancesHistoryService, entrancesScheduleService),
     new EventController(sseService),
     new HealthController(),
     new DocController(),
