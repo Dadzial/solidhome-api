@@ -6,9 +6,9 @@ import { Types } from 'mongoose';
  * Definiuje strukturę typów TypeScript wykorzystywaną przez schemat Mongoose (EntranceHistorySchema).
  */
 export interface IEntranceHistory {
-    _id?: Types.ObjectId;
-    name: string;
-    state: number;
-    userId?: Types.ObjectId;
-    createdAt?: Date;
+  _id?: Types.ObjectId;
+  name: string;
+  state: number;
+  userId?: Types.ObjectId;
+  createdAt?: Date;
 }
