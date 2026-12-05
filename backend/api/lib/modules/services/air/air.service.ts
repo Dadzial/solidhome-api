@@ -27,7 +27,7 @@ const getTimeString = (date: Date): string => {
 
 /**
  * @class AirService
- * @description Serwis odpowiedzialny za zarządzanie danymi z czujnika powietrza w systemie SolidHome.
+ * @description Serwis odpowiedzialny za zarządzanie danymi z czujnika powietrza w systemie.
  * Odpowiada za odbiór pomiarów z mikrokontrolera NXP przez MQTT, zapis do bazy danych MongoDB,
  * rozsyłanie aktualizacji na żywo przez SSE oraz weryfikację dostępności fizycznej płytki.
  */

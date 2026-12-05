@@ -7,7 +7,7 @@ import { IAir } from '../../models/air/air.model';
  * @property {Number} humidity - Aktualna wilgotność powietrza w procentach.
  * @property {Number} pressure - Aktualne ciśnienie atmosferyczne w hPa.
  * @property {Date} createdAt - Czas utworzenia rekordu generowany przez timestamps.
- * @description Schemat Mongoose reprezentujący dane z czujnika powietrza w systemie SolidHome.
+ * @description Schemat Mongoose reprezentujący dane z czujnika powietrza w systemie.
  */
 const AirSchema = new Schema<IAir>(
   {

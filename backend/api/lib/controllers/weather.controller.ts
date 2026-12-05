@@ -7,7 +7,7 @@ import logger from '../utils/logger';
 /**
  * @class WeatherController
  * @implements Controller
- * @description Kontroler odpowiedzialny za obsługę danych pogody w systemie SolidHome.
+ * @description Kontroler odpowiedzialny za obsługę danych pogody w systemie.
  * Udostępnia endpointy REST do pobierania bieżących odczytów.
  */
 class WeatherController implements Controller {

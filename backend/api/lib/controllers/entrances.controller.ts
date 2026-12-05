@@ -6,7 +6,7 @@ import { EntrancesLimiter } from '../middlewares/rate-limiter.middleware';
 /**
  * @class EntrancesController
  * @implements Controller
- * @description Kontroler odpowiedzialny za obsługę bram i drzwi w systemie SolidHome.
+ * @description Kontroler odpowiedzialny za obsługę bram i drzwi w systemie.
  * Udostępnia endpointy REST do odczytu stanu, sterowania wejściami, historii oraz harmonogramu.
  */
 class EntrancesController implements Controller {

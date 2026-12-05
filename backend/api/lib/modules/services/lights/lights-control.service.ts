@@ -23,7 +23,7 @@ export const DEFAULT_LIGHTS = [
 
 /**
  * @class LightsControlService
- * @description Serwis zarządzający aktualnym stanem punktów świetlnych w systemie SolidHome.
+ * @description Serwis zarządzający aktualnym stanem punktów świetlnych w systemie.
  * Odpowiada za synchronizację sprzętową z mikrokontrolerem NXP, obsługę włączników w aplikacji
  * oraz delegowanie zdarzeń przełączeń do serwisu historii i naliczania energii.
  */

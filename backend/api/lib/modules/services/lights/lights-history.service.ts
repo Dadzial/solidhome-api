@@ -7,7 +7,7 @@ import logger from '../../../utils/logger';
 /**
  * @class LightsHistoryService
  * @description Serwis odpowiedzialny za rejestrowanie, odczyt oraz rozgłaszanie przez SSE
- * historii zdarzeń (logów) przełączeń świateł w systemie SolidHome.
+ * historii zdarzeń (logów) przełączeń świateł w systemie.
  */
 class LightsHistoryService {
   /**

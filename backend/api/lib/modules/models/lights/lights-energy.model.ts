@@ -8,7 +8,7 @@ export type EnergyTimeframe = 'today' | 'week' | 'month';
 
 /**
  * @interface ILightEnergy
- * @description Model danych reprezentujący statystyki zużycia energii oświetlenia w systemie SolidHome.
+ * @description Model danych reprezentujący statystyki zużycia energii oświetlenia w systemie.
  * Dostarcza zużycie dla jednego wybranego światła lub zbiorczo dla wszystkich świateł do budowy wykresu.
  */
 export interface ILightEnergy {

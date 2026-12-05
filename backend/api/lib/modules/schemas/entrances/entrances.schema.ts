@@ -6,7 +6,7 @@ import { IEntrance } from '../../models/entrances/entrances.model';
  * @property {String} name - Nazwa wejścia (bramy lub drzwi) w systemie musi być unikalna.
  * @property {Number} state - Stan wejścia, reprezentowany jako liczba całkowita (np. 0 - zamknięte, 1 - otwarte).
  * @property {Date} updatedAt - Czas ostatniej aktualizacji stanu wejścia generowany przez timestamps.
- * @description Schemat Mongoose reprezentujący dane wejścia w systemie SolidHome.
+ * @description Schemat Mongoose reprezentujący dane wejścia w systemie.
  */
 const EntranceSchema = new Schema<IEntrance>(
   {

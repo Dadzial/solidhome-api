@@ -10,7 +10,7 @@ import { ILightSchedule } from '../../models/lights/lights-schedule.model';
  * @property {String[]} rooms - Pomieszczenia objęte regułą (np. ['entireHouse'] lub ['living_room', 'kitchen']).
  * @property {Boolean} active - Flaga określająca czy reguła jest włączona.
  * @property {Schema.Types.ObjectId} userId - Opcjonalny identyfikator użytkownika tworzącego regułę.
- * @description Schemat Mongoose reprezentujący regułę harmonogramu świateł w systemie SolidHome.
+ * @description Schemat Mongoose reprezentujący regułę harmonogramu świateł w systemie.
  */
 const LightScheduleSchema = new Schema<ILightSchedule>(
   {

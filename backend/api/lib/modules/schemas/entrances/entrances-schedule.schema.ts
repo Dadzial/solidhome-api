@@ -10,7 +10,7 @@ import { IEntranceSchedule } from '../../models/entrances/entrances-schedule.mod
  * @property {String[]} entrances - Lista wejść objętych regułą (np. ['garage_gate']).
  * @property {Boolean} active - Flaga określająca czy reguła jest włączona.
  * @property {Schema.Types.ObjectId} userId - Opcjonalny identyfikator użytkownika tworzącego regułę.
- * @description Schemat Mongoose reprezentujący regułę harmonogramu wejść w systemie SolidHome.
+ * @description Schemat Mongoose reprezentujący regułę harmonogramu wejść w systemie.
  */
 const EntranceScheduleSchema = new Schema<IEntranceSchedule>(
   {

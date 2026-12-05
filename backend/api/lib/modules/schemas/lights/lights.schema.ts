@@ -5,7 +5,7 @@ import { ILight } from '../../models/lights/lights.model';
  * @property {String} name - Unikalna nazwa pokoju (np. 'living_room'), mapowana na piny GPIO w SolidHome.c.
  * @property { 0 | 1 } state - Aktualny stan zasilania światła: 0 (wyłączone) lub 1 (włączone).
  * @property {Date} updatedAt - Czas ostatniej zmiany stanu światła generowany przez timestamps.
- * @description Schemat Mongoose reprezentujący bieżący stan punktów świetlnych w systemie SolidHome.
+ * @description Schemat Mongoose reprezentujący bieżący stan punktów świetlnych w systemie.
  */
 const LightSchema = new Schema<ILight>(
   {

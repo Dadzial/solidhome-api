@@ -6,7 +6,7 @@ import { IUser } from '../../models/user/user.model';
  * @property {String} userName - Unikalna nazwa użytkownika (login) w systemie.
  * @property {Boolean} active - Status aktywności konta użytkownika (domyślnie: true).
  * @property {Boolean} online - Status obecności użytkownika w aplikacji (domyślnie: false).
- * @description Schemat Mongoose definiujący profil konta użytkownika w systemie SolidHome.
+ * @description Schemat Mongoose definiujący profil konta użytkownika w systemie.
  */
 const UserSchema = new Schema<IUser>({
   email: { type: String, required: true, unique: true },

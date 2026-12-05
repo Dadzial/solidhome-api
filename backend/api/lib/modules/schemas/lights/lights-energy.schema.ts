@@ -10,7 +10,7 @@ import { ILightEnergy } from '../../models/lights/lights-energy.model';
  * @property {Array} topRooms - Lista pomieszczeń o największym zużyciu (kWh oraz udział procentowy).
  * @property {Map} lightsKwh - Mapa zużycia energii w kWh dla każdego poszczególnego światła.
  * @property {Number} totalHouseKwh - Łączne zużycie energii dla wszystkich obecnych świateł w domu.
- * @description Schemat Mongoose reprezentujący statystyki zużycia energii oświetlenia w systemie SolidHome.
+ * @description Schemat Mongoose reprezentujący statystyki zużycia energii oświetlenia w systemie.
  */
 const LightEnergySchema = new Schema<ILightEnergy>(
   {

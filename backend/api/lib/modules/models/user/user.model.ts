@@ -2,7 +2,7 @@ import { Types } from 'mongoose';
 
 /**
  * @interface IUser
- * @description Model danych reprezentujący konto i profil użytkownika w systemie SolidHome.
+ * @description Model danych reprezentujący konto i profil użytkownika w systemie.
  * Definiuje strukturę typów TypeScript wykorzystywaną przez schemat Mongoose (UserSchema).
  */
 export interface IUser {

@@ -8,7 +8,7 @@ import { ILightScene } from '../../models/lights/lights-scene.model';
  * @property {String[]} rooms - Pomieszczenia objęte sceną (np. ['living_room', 'kitchen']).
  * @property {Boolean} active - Flaga określająca czy scena jest obecnie aktywna.
  * @property {Schema.Types.ObjectId} userId - Opcjonalny identyfikator użytkownika tworzącego scenę.
- * @description Schemat Mongoose reprezentujący scenę oświetlenia w systemie SolidHome.
+ * @description Schemat Mongoose reprezentujący scenę oświetlenia w systemie.
  */
 const LightSceneSchema = new Schema<ILightScene>(
   {

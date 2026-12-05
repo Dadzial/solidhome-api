@@ -14,7 +14,7 @@ import { Types } from 'mongoose';
 /**
  * @class LightsController
  * @implements Controller
- * @description Kontroler odpowiedzialny za obsługę punktów świetlnych w systemie SolidHome.
+ * @description Kontroler odpowiedzialny za obsługę punktów świetlnych w systemie.
  * Obsługuje synchronizację sprzętową z mikrokontrolerem NXP (SolidHome.c) oraz interfejs
  * aplikacji klienckich (odczyt stanów, sterowanie oświetleniem, odczyt i reset historii, zużycie energii, harmonogramy).
  */

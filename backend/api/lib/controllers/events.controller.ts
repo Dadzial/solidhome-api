@@ -8,7 +8,7 @@ import { createSession } from 'better-sse';
 /**
  * @class EventsController
  * @implements Controller
- * @description Kontroler odpowiedzialny za obsługę zdarzeń w systemie SolidHome.
+ * @description Kontroler odpowiedzialny za obsługę zdarzeń w systemie.
  * Udostępnia endpoint REST do strumieniowania zdarzeń w czasie rzeczywistym przy użyciu SSE (Server-Sent Events).
  */
 class EventsController implements Controller {

@@ -5,7 +5,7 @@ import HardwareStatusService from '../modules/services/hardware/hardware-status.
 /**
  * @class HardwareController
  * @implements Controller
- * @description Kontroler odpowiedzialny za obsługę tras związanych z fizyczną płytką mikrokontrolera w systemie SolidHome.
+ * @description Kontroler odpowiedzialny za obsługę tras związanych z fizyczną płytką mikrokontrolera w systemie.
  * Udostępnia endpoint REST do sprawdzania stanu obecności płytki w sieci (online / offline).
  */
 class HardwareController implements Controller {

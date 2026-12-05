@@ -18,7 +18,7 @@ export interface CreateRuleData {
 
 /**
  * @class LightsScheduleService
- * @description Serwis odpowiedzialny za zarządzanie regułami harmonogramu oświetlenia (Schedule) w systemie SolidHome.
+ * @description Serwis odpowiedzialny za zarządzanie regułami harmonogramu oświetlenia (Schedule) w systemie.
  * Umożliwia pobieranie, dodawanie, włączanie/wyłączanie oraz usuwanie reguł czasowych.
  */
 class LightsScheduleService {

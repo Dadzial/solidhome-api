@@ -16,7 +16,7 @@ export interface CreateSceneData {
 
 /**
  * @class LightsScenesService
- * @description Serwis odpowiedzialny za zarządzanie scenami oświetlenia (Scenes) w systemie SolidHome.
+ * @description Serwis odpowiedzialny za zarządzanie scenami oświetlenia (Scenes) w systemie.
  * Umożliwia pobieranie, tworzenie, przełączanie stanu aktywności oraz usuwanie scen oświetlenia.
  */
 class LightsScenesService {

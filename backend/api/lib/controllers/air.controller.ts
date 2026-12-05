@@ -8,7 +8,7 @@ import logger from '../utils/logger';
 /**
  * @class AirController
  * @implements Controller
- * @description Kontroler odpowiedzialny za obsługę danych jakości powietrza w systemie SolidHome.
+ * @description Kontroler odpowiedzialny za obsługę danych jakości powietrza w systemie.
  * Udostępnia endpointy REST do pobierania bieżących odczytów, historii pomiarów oraz czyszczenia historii.
  */
 class AirController implements Controller {

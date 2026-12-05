@@ -12,7 +12,7 @@ const FORECAST_CACHE_TTL_MS = 30 * 60 * 1000;
 
 /**
  * @class WeatherService
- * @description Serwis zarządzający danymi o pogodzie w systemie SolidHome.
+ * @description Serwis zarządzający danymi o pogodzie w systemie.
  */
 class WeatherService {
   /** Zapisane dane pogodowe w pamięci podręcznej. */
