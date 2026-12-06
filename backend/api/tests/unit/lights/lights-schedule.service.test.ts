@@ -1,5 +1,8 @@
-import { describe, it, expect, beforeEach, vi } from 'vitest';
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import LightsScheduleService from '../../../lib/modules/services/lights/lights-schedule.service';
+import LightsControlService, {
+  DEFAULT_LIGHTS,
+} from '../../../lib/modules/services/lights/lights-control.service';
 import LightScheduleModel from '../../../lib/modules/schemas/lights/lights-schedule.schema';
 import { Types } from 'mongoose';
 
@@ -9,6 +12,10 @@ describe('LightsScheduleService', () => {
 
   beforeEach(() => {
     service = new LightsScheduleService();
+  });
+
+  afterEach(() => {
+    service.stopScheduler();
   });
 
   describe('createRule', () => {
@@ -192,6 +199,41 @@ describe('LightsScheduleService', () => {
       await expect(service.deleteRule(new Types.ObjectId().toString())).rejects.toThrow(
         'Delete rule error',
       );
+    });
+  });
+
+  describe('processSchedules', () => {
+    it('should expand entireHouse to DEFAULT_LIGHTS, trigger startTime/endTime and avoid duplicate minute execution', async () => {
+      const mockLightsService = {
+        updateLightState: vi.fn().mockResolvedValue({}),
+      } as unknown as LightsControlService;
+      const scheduledService = new LightsScheduleService(mockLightsService, 60_000);
+
+      try {
+        await scheduledService.createRule({
+          name: 'Nocne oswietlenie',
+          days: [0],
+          startTime: '18:00',
+          endTime: '22:00',
+          rooms: ['entireHouse'],
+        });
+
+        await scheduledService.processSchedules(new Date(2026, 11, 7, 18, 0, 0));
+        await scheduledService.processSchedules(new Date(2026, 11, 7, 18, 0, 30));
+
+        expect(mockLightsService.updateLightState).toHaveBeenCalledTimes(DEFAULT_LIGHTS.length);
+        for (const room of DEFAULT_LIGHTS) {
+          expect(mockLightsService.updateLightState).toHaveBeenCalledWith(room, 1, undefined);
+        }
+
+        await scheduledService.processSchedules(new Date(2026, 11, 7, 22, 0, 0));
+        expect(mockLightsService.updateLightState).toHaveBeenCalledTimes(DEFAULT_LIGHTS.length * 2);
+        for (const room of DEFAULT_LIGHTS) {
+          expect(mockLightsService.updateLightState).toHaveBeenCalledWith(room, 0, undefined);
+        }
+      } finally {
+        scheduledService.stopScheduler();
+      }
     });
   });
 });

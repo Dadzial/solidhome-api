@@ -2,6 +2,12 @@ import LightScheduleModel from '../../schemas/lights/lights-schedule.schema';
 import { ILightSchedule } from '../../models/lights/lights-schedule.model';
 import { Types } from 'mongoose';
 import logger from '../../../utils/logger';
+import LightsControlService, { DEFAULT_LIGHTS } from './lights-control.service';
+import {
+  DEFAULT_SCHEDULE_CHECK_INTERVAL_MS,
+  getScheduleTimeContext,
+  resolveTargetStateForRule,
+} from '../../../utils/schedule';
 
 /**
  * @interface CreateRuleData
@@ -22,6 +28,104 @@ export interface CreateRuleData {
  * Umożliwia pobieranie, dodawanie, włączanie/wyłączanie oraz usuwanie reguł czasowych.
  */
 class LightsScheduleService {
+  /** Identyfikator timera sprawdzającego reguły harmonogramu. */
+  private schedulerInterval: ReturnType<typeof setInterval> | null = null;
+
+  /** Ostatnia przetworzona minuta (`YYYY-MM-DD-HH:mm`), zapobiegająca powtórzeniom w tej samej minucie. */
+  private lastProcessedMinute: string | null = null;
+
+  /**
+   * @constructor
+   * @param lightsService - Opcjonalny serwis sterowania światłami do automatycznego wykonywania reguł.
+   * @param checkIntervalMs - Częstotliwość sprawdzania harmonogramu w milisekundach.
+   */
+  constructor(
+    private lightsService?: LightsControlService,
+    checkIntervalMs: number = DEFAULT_SCHEDULE_CHECK_INTERVAL_MS,
+  ) {
+    this.startScheduler(checkIntervalMs);
+  }
+
+  /**
+   * Uruchamia cykliczne sprawdzanie reguł harmonogramu oświetlenia.
+   *
+   * @param intervalMs - Odstęp pomiędzy kolejnymi sprawdzeniami w milisekundach.
+   * @returns {void}
+   */
+  private startScheduler(intervalMs: number): void {
+    if (!this.lightsService) {
+      return;
+    }
+
+    this.schedulerInterval = setInterval(() => {
+      void this.processSchedules();
+    }, intervalMs);
+
+    if (this.schedulerInterval?.unref) {
+      this.schedulerInterval.unref();
+    }
+  }
+
+  /**
+   * Zatrzymuje cykliczny scheduler harmonogramu oświetlenia.
+   *
+   * @returns {void}
+   */
+  public stopScheduler(): void {
+    if (this.schedulerInterval) {
+      clearInterval(this.schedulerInterval);
+      this.schedulerInterval = null;
+    }
+  }
+
+  /**
+   * Sprawdza aktywne reguły harmonogramu dla bieżącej minuty i wyzwala zmianę stanu świateł.
+   *
+   * @param now - Opcjonalna data referencyjna (używana m.in. w testach).
+   * @returns {Promise<void>}
+   */
+  public async processSchedules(now: Date = new Date()): Promise<void> {
+    if (!this.lightsService) {
+      return;
+    }
+
+    const { dayIndex, currentTime, minuteKey } = getScheduleTimeContext(now);
+    if (this.lastProcessedMinute === minuteKey) {
+      return;
+    }
+    this.lastProcessedMinute = minuteKey;
+
+    try {
+      const activeRules = await LightScheduleModel.find({
+        active: true,
+        days: dayIndex,
+      }).lean();
+
+      for (const rule of activeRules) {
+        const targetState = resolveTargetStateForRule(rule, currentTime);
+        if (targetState === null) {
+          continue;
+        }
+
+        const roomsToUpdate = rule.rooms.includes('entireHouse') ? DEFAULT_LIGHTS : rule.rooms;
+
+        for (const room of roomsToUpdate) {
+          try {
+            await this.lightsService.updateLightState(room, targetState, rule.userId);
+          } catch (error) {
+            if (error instanceof Error && error.message === 'hardware_offline') {
+              logger.warn(` Skipped rule "${rule.name}" for "${room}": hardware board is offline`);
+            } else {
+              logger.error(`Error executing rule "${rule.name}" for "${room}":`, error);
+            }
+          }
+        }
+      }
+    } catch (error) {
+      logger.error('Error processing schedule rules:', error);
+    }
+  }
+
   /**
    * Pobiera listę wszystkich reguł harmonogramu posortowanych od najnowszych.
    *
@@ -40,7 +144,7 @@ class LightsScheduleService {
    * Tworzy nową regułę harmonogramu oświetlenia.
    *
    * @param data - Dane nowej reguły (nazwa, dni, czasy, pokoje, userId)
-   * @returns Promise<ILightSchedule> Utworzona reguła
+   * @returns {Promise<ILightSchedule>} Utworzona reguła
    */
   public async createRule(data: CreateRuleData): Promise<ILightSchedule> {
     try {
@@ -66,7 +170,7 @@ class LightsScheduleService {
    *
    * @param id - ID reguły
    * @param active - Opcjonalny stan aktywności (jeśli brak, przełącza na przeciwny)
-   * @returns Promise<ILightSchedule | null> Zaktualizowana reguła lub null jeśli nie znaleziono
+   * @returns {Promise<ILightSchedule | null>} Zaktualizowana reguła lub null jeśli nie znaleziono
    */
   public async toggleRule(id: string, active?: boolean): Promise<ILightSchedule | null> {
     try {
@@ -91,7 +195,7 @@ class LightsScheduleService {
    * Usuwa regułę harmonogramu oświetlenia po ID.
    *
    * @param id - ID reguły do usunięcia
-   * @returns Promise<boolean> True jeśli usunięto, false jeśli nie znaleziono lub błędny ID
+   * @returns {Promise<boolean>} True jeśli usunięto, false jeśli nie znaleziono lub błędny ID
    */
   public async deleteRule(id: string): Promise<boolean> {
     try {

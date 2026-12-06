@@ -43,7 +43,6 @@ function createControllers(): Controller[] {
   const sseService = new SseService();
   const lightsHistoryService = new LightsHistoryService(sseService);
   const lightsEnergyService = new LightsEnergyService(sseService);
-  const lightsScheduleService = new LightsScheduleService();
   const lightsScenesService = new LightsScenesService();
   const hardwareStatusService = new HardwareStatusService(mqttService, sseService);
   const lightsService = new LightsControlService(
@@ -53,16 +52,17 @@ function createControllers(): Controller[] {
     sseService,
     hardwareStatusService,
   );
+  const lightsScheduleService = new LightsScheduleService(lightsService);
   const airService = new AirService(mqttService, sseService);
   const weatherService = new WeatherService(sseService);
   const entrancesHistoryService = new EntrancesHistoryService(sseService);
-  const entrancesScheduleService = new EntrancesScheduleService();
   const entrancesService = new EntrancesService(
     entrancesHistoryService,
     mqttService,
     sseService,
     hardwareStatusService,
   );
+  const entrancesScheduleService = new EntrancesScheduleService(entrancesService);
 
   return [
     new LightsController(
