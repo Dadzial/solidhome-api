@@ -19,7 +19,7 @@ class EmailService {
    * W przypadku zdefiniowania poświadczeń w pliku konfiguracyjnym łączy się z produkcyjnym serwerem SMTP.
    * W środowisku lokalnym automatycznie generuje testowe konto Ethereal i loguje podgląd URL wiadomości.
    *
-   * @returns Promise<void>
+   * @returns {Promise<void>}
    */
   public async init(): Promise<void> {
     if (this.initialized) return;
@@ -61,7 +61,7 @@ class EmailService {
    *
    * @param to - Adres e-mail odbiorcy wiadomości.
    * @param code - 6-cyfrowy kod weryfikacyjny wygenerowany przez ResetCodeService.
-   * @returns Promise<void>
+   * @returns {Promise<void>}
    * @throws Error w przypadku braku inicjalizacji transportera lub błędu wysyłki.
    */
   public async sendPasswordResetCode(to: string, code: string): Promise<void> {

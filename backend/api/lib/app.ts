@@ -21,6 +21,7 @@ class App {
   public server: http.Server;
 
   /**
+   * @constructor
    * Inicjalizuje aplikację Express, middleware'y, serwer HTTP oraz połączenie z MongoDB.
    */
   constructor() {
@@ -33,7 +34,7 @@ class App {
   /**
    * Konfiguruje i rejestruje globalne middleware'y w łańcuchu przetwarzania Express
    * (obsługa CORS, parsowanie JSON, body URL-encoded oraz logger żądań morgan).
-   * @private
+   * @returns {void}
    */
   private initializeMiddlewares(): void {
     this.app.set('trust proxy', 1);
@@ -47,8 +48,7 @@ class App {
    * Nawiązuje asynchroniczne połączenie z bazą danych MongoDB przy użyciu Mongoose.
    * Rejestruje obsługę zdarzeń połączenia (błędy, rozłączenie) oraz przechwytuje
    * sygnały zamknięcia procesu (SIGINT, SIGTERM), aby bezpiecznie zamknąć połączenie.
-   * @private
-   * @returns Promise<void>
+   * @returns {Promise<void>}
    */
   private async connectToDatabase(): Promise<void> {
     try {
@@ -80,6 +80,7 @@ class App {
 
   /**
    * Uruchamia nasłuchiwanie serwera HTTP na porcie zdefiniowanym w konfiguracji.
+   * @returns {void}
    */
   public listen(): void {
     this.server.listen(config.port, () => {

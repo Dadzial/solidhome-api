@@ -72,7 +72,6 @@ class LightsController implements Controller {
   /**
    * Zwraca listę wszystkich świateł dla interfejsu aplikacji klienckiej.
    * @route GET /api/lights/status/app
-   * @access Private (wymaga tokenu JWT)
    * @param req - Zapytanie Express
    * @param res - Odpowiedź z listą dokumentów świateł
    */
@@ -89,7 +88,6 @@ class LightsController implements Controller {
   /**
    * Pobiera zarejestrowaną historię przełączeń świateł posortowaną od najnowszych wpisów.
    * @route GET /api/lights/history
-   * @access Private (wymaga tokenu JWT)
    * @param req - Zapytanie Express (opcjonalny parametr query ?limit=)
    * @param res - Odpowiedź z listą wpisów historii
    */
@@ -108,7 +106,6 @@ class LightsController implements Controller {
    * Pobiera statystyki zużycia energii oświetlenia dla pojedynczego światła lub całego domu
    * w wybranym przedziale czasu ('today', 'week', 'month').
    * @route GET /api/lights/energy
-   * @access Private (wymaga tokenu JWT)
    * @param req - Zapytanie Express (query: timeframe, room lub name)
    * @param res - Odpowiedź z obiektem statystyk ILightEnergy
    */
@@ -146,7 +143,6 @@ class LightsController implements Controller {
   /**
    * Pobiera listę wszystkich reguł harmonogramu oświetlenia.
    * @route GET /api/lights/rules
-   * @access Private (wymaga tokenu JWT)
    * @param req - Zapytanie Express
    * @param res - Odpowiedź z listą reguł harmonogramu
    */
@@ -163,7 +159,6 @@ class LightsController implements Controller {
   /**
    * Pobiera listę wszystkich scen oświetlenia.
    * @route GET /api/lights/scenes
-   * @access Private (wymaga tokenu JWT)
    * @param req - Zapytanie Express
    * @param res - Odpowiedź z listą scen
    */
@@ -180,7 +175,6 @@ class LightsController implements Controller {
   /**
    * Tworzy nową regułę harmonogramu oświetlenia.
    * @route POST /api/lights/rules
-   * @access Private (wymaga tokenu JWT)
    * @param req - Zapytanie Express z ciałem { name, days, startTime, endTime, rooms }
    * @param res - Odpowiedź ze statusem 201 i utworzoną regułą
    */
@@ -216,7 +210,6 @@ class LightsController implements Controller {
   /**
    * Zmienia stan fizyczny światła i rejestruje to zdarzenie w historii.
    * @route POST /api/lights/update
-   * @access Private (wymaga tokenu JWT)
    * @param req - Zapytanie Express zawierające { name: string, state: 0 | 1 }
    * @param res - Odpowiedź z zaktualizowanym obiektem światła
    */
@@ -253,7 +246,6 @@ class LightsController implements Controller {
   /**
    * Tworzy nową scenę oświetlenia.
    * @route POST /api/lights/scenes
-   * @access Private (wymaga tokenu JWT)
    * @param req - Zapytanie Express z ciałem { name, icon, rooms }
    * @param res - Odpowiedź ze statusem 201 i utworzoną sceną
    */
@@ -287,7 +279,6 @@ class LightsController implements Controller {
   /**
    * Przełącza lub aktualizuje status aktywności reguły harmonogramu oświetlenia.
    * @route PUT /api/lights/rules/:id
-   * @access Private (wymaga tokenu JWT)
    * @param req - Zapytanie Express z parametrem :id i opcjonalnym ciałem { active?: boolean }
    * @param res - Odpowiedź ze zaktualizowaną regułą
    */
@@ -326,7 +317,6 @@ class LightsController implements Controller {
   /**
    * Przełącza lub aktualizuje status aktywności sceny oświetlenia.
    * @route PUT /api/lights/scenes/:idF
-   * @access Private (wymaga tokenu JWT)
    * @param req - Zapytanie Express z parametrem :id i opcjonalnym ciałem { active?: boolean }
    * @param res - Odpowiedź ze zaktualizowaną sceną
    */
@@ -367,7 +357,6 @@ class LightsController implements Controller {
   /**
    * Czyści statystyki zużycia energii oświetlenia w systemie.
    * @route DELETE /api/lights/energy/reset
-   * @access Private (wymaga tokenu JWT)
    * @param req - Zapytanie Express
    * @param res - Odpowiedź z potwierdzeniem wyczyszczenia statystyk
    */
@@ -386,7 +375,6 @@ class LightsController implements Controller {
   /**
    * Czyści całą historię zdarzeń przełączeń świateł w systemie.
    * @route DELETE /api/lights/history/reset
-   * @access Private (wymaga tokenu JWT)
    * @param req - Zapytanie Express
    * @param res - Odpowiedź z potwierdzeniem wyczyszczenia historii
    */
@@ -405,7 +393,6 @@ class LightsController implements Controller {
   /**
    * Usuwa wybraną regułę harmonogramu oświetlenia.
    * @route DELETE /api/lights/rules/:id
-   * @access Private (wymaga tokenu JWT)
    * @param req - Zapytanie Express z parametrem :id
    * @param res - Odpowiedź z potwierdzeniem usunięcia reguły
    */
@@ -433,7 +420,6 @@ class LightsController implements Controller {
   /**
    * Usuwa wybraną scenę oświetlenia.
    * @route DELETE /api/lights/scenes/:id
-   * @access Private (wymaga tokenu JWT)
    * @param req - Zapytanie Express z parametrem :id
    * @param res - Odpowiedź z potwierdzeniem usunięcia sceny
    */

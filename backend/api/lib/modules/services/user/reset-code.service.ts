@@ -14,7 +14,7 @@ class ResetCodeService {
    *
    * @param userId - Identyfikator użytkownika wnioskującego o reset hasła.
    * @param code - 6-cyfrowy ciąg znaków (kod weryfikacyjny).
-   * @returns Promise<IResetCode> Utworzony obiekt kodu.
+   * @returns {Promise<IResetCode>} Utworzony obiekt kodu.
    * @throws Error w przypadku niepowodzenia operacji na bazie danych.
    */
   public async create(userId: Types.ObjectId, code: string): Promise<IResetCode> {
@@ -34,7 +34,7 @@ class ResetCodeService {
    * Wyszukuje aktywny wpis kodu weryfikacyjnego na podstawie podanego ciągu znaków.
    *
    * @param code - 6-cyfrowy kod przesłany przez użytkownika.
-   * @returns Promise<IResetCode | null> Znaleziony kod lub null, jeśli kod nie istnieje bądź wygasł (TTL).
+   * @returns {Promise<IResetCode | null>} Znaleziony kod lub null, jeśli kod nie istnieje bądź wygasł (TTL).
    * @throws Error w przypadku błędu zapytania do bazy danych.
    */
   public async getByCode(code: string): Promise<IResetCode | null> {
@@ -51,7 +51,7 @@ class ResetCodeService {
    * Usuwa z bazy danych wykorzystany kod weryfikacyjny po pomyślnej zmianie hasła.
    *
    * @param codeId - Identyfikator dokumentu kodu (_id) do usunięcia.
-   * @returns Promise<void>
+   * @returns {Promise<void>}
    * @throws Error w przypadku błędu usuwania z bazy danych.
    */
   public async deleteCode(codeId: Types.ObjectId): Promise<void> {

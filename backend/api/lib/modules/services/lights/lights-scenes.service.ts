@@ -30,7 +30,7 @@ class LightsScenesService {
   /**
    * Pobiera listę wszystkich scen posortowanych od najnowszych.
    *
-   * @returns Promise<ILightScene[]>
+   * @returns {Promise<ILightScene[]>}
    */
   public async getScenes(): Promise<ILightScene[]> {
     try {
@@ -45,7 +45,7 @@ class LightsScenesService {
    * Tworzy nową scenę oświetlenia.
    *
    * @param data - Dane nowej sceny (nazwa, ikona, pokoje, userId)
-   * @returns Promise<ILightScene> Utworzona scena
+   * @returns {Promise<ILightScene>} Utworzona scena
    */
   public async createScene(data: CreateSceneData): Promise<ILightScene> {
     try {
@@ -70,7 +70,7 @@ class LightsScenesService {
    *
    * @param id - ID sceny
    * @param active - Opcjonalny stan aktywności (jeśli brak, przełącza na przeciwny)
-   * @returns Promise<ILightScene | null> Zaktualizowana scena lub null jeśli nie znaleziono
+   * @returns {Promise<ILightScene | null>} Zaktualizowana scena lub null jeśli nie znaleziono
    */
   public async toggleScene(id: string, active?: boolean): Promise<ILightScene | null> {
     try {
@@ -96,7 +96,7 @@ class LightsScenesService {
    * Usuwa scenę oświetlenia po ID.
    *
    * @param id - ID sceny do usunięcia
-   * @returns Promise<boolean> True jeśli usunięto, false jeśli nie znaleziono lub błędny ID
+   * @returns {Promise<boolean>} True jeśli usunięto, false jeśli nie znaleziono lub błędny ID
    */
   public async deleteScene(id: string): Promise<boolean> {
     try {

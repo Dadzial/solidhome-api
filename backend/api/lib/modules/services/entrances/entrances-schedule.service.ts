@@ -132,7 +132,7 @@ class EntrancesScheduleService {
   /**
    * Pobiera listę wszystkich reguł harmonogramu wejść posortowanych od najnowszych.
    *
-   * @returns Promise<IEntranceSchedule[]>
+   * @returns {Promise<IEntranceSchedule[]>}
    */
   public async getRules(): Promise<IEntranceSchedule[]> {
     try {

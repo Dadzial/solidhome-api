@@ -140,7 +140,7 @@ class LightsEnergyService {
    * Tworzy bufor dla całego domu oraz niezależny bufor dla każdego pokoju.
    * @param record - Dokument Mongoose reprezentujący dzienny rekord zużycia energii.
    * @param now - Opcjonalna data i godzina, domyślnie bieżący czas.
-   * @returns void
+   * @returns {void}
    */
   private initializeLivePoints(record: any, now: Date = new Date()): void {
     const categories: string[] = [];
@@ -167,7 +167,7 @@ class LightsEnergyService {
    * @param record - Dokument Mongoose reprezentujący dzienny rekord zużycia energii.
    * @param lightsStateMap - Mapa aktualnych stanów włączonych/wyłączonych świateł (1 = ON, 0 = OFF).
    * @param now - Opcjonalna data i godzina, domyślnie bieżący czas.
-   * @returns void
+   * @returns {void}
    */
   private appendLivePoint(
     record: any,
@@ -261,7 +261,7 @@ class LightsEnergyService {
    * Zwraca lub tworzy dokument dzienny w bazie danych.
    *
    * @param dateStr - Data w formacie YYYY-MM-DD (np. '2024-06-15').
-   * @returns Promise<any> - Dokument dzienny zainicjalizowany dla podanej daty.
+   * @returns {Promise<any>} - Dokument dzienny zainicjalizowany dla podanej daty.
    */
   private async getOrCreateDayRecord(dateStr: string): Promise<any> {
     let record = await LightEnergyModel.findOne({ name: `day_${dateStr}` });
@@ -309,7 +309,7 @@ class LightsEnergyService {
    *
    * @param name - Nazwa punktu świetlnego (np. 'living_room')
    * @param newState - 1 (włączone) lub 0 (wyłączone)
-   * @returns Promise<void>
+   * @returns {Promise<void>}
    */
   public async accumulateEnergyOnStateChange(name: string, newState: number): Promise<void> {
     try {

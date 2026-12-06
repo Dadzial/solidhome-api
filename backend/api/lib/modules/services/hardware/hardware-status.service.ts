@@ -20,9 +20,9 @@ class HardwareStatusService {
   private unsubscribeMqtt: (() => void) | null = null;
 
   /**
-   * @param mqttService Serwis komunikacji MQTT
-   * @param sseService Serwis rozgłaszania zdarzeń SSE
-   * @param timeoutMs Czas oczekiwania na kolejny heartbeat (domyślnie 6000 ms)
+   * @param mqttService - Serwis komunikacji MQTT
+   * @param sseService - Serwis rozgłaszania zdarzeń SSE
+   * @param timeoutMs - Czas oczekiwania na kolejny heartbeat (domyślnie 6000 ms)
    * @constructor
    */
   constructor(
@@ -76,7 +76,7 @@ class HardwareStatusService {
 
   /**
    * Ustawia stan płytki na potrzeby testów jednostkowych.
-   * @param status Nowy stan płytki (true = online, false = offline)
+   * @param status - Nowy stan płytki (true = online, false = offline)
    * @returns {void}
    */
   public setBoardOnlineForTest(status: boolean): void {

@@ -31,7 +31,7 @@ import EntrancesScheduleService from './modules/services/entrances/entrances-sch
 /**
  * Fabryka inicjalizująca instancje serwisów oraz wstrzykująca je jako zależności do kontrolerów.
  *
- * @returns Tablica skonfigurowanych kontrolerów aplikacji implementujących interfejs Controller.
+ * @returns {Controller[]} Tablica skonfigurowanych kontrolerów aplikacji implementujących interfejs Controller.
  */
 function createControllers(): Controller[] {
   const userService = new UserService();

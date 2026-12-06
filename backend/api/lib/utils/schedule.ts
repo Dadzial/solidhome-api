@@ -41,7 +41,7 @@ export const getScheduleTimeContext = (now: Date = new Date()): ScheduleTimeCont
  *
  * @param rule - Reguła zawierająca pola `startTime` i `endTime` w formacie `HH:mm`.
  * @param currentTime - Aktualna godzina w formacie `HH:mm`.
- * @returns {0 | 1 | null - `1`} (włącz/otwórz), `0` (wyłącz/zamknij) lub `null`, jeśli godzina nie pasuje.
+ * @returns {0 | 1 | null} `1` (włącz/otwórz), `0` (wyłącz/zamknij) lub `null`, jeśli godzina nie pasuje.
  */
 export const resolveTargetStateForRule = (
   rule: { startTime: string; endTime: string },

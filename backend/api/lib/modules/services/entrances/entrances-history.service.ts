@@ -23,7 +23,7 @@ class EntrancesHistoryService {
    * @param name - Nazwa wejścia (np. 'garage_gate').
    * @param state - Nowy zarejestrowany stan wejścia: 0 (zamknięte) lub 1 (otwarte).
    * @param userId - Opcjonalny identyfikator użytkownika, który dokonał zmiany.
-   * @returns Promise<IEntranceHistory> Utworzony wpis historii.
+   * @returns {Promise<IEntranceHistory>} Utworzony wpis historii.
    * @throws Error w przypadku niepowodzenia zapisu do bazy danych.
    */
   public async addHistoryEntry(
@@ -51,7 +51,7 @@ class EntrancesHistoryService {
    * Dołącza podstawowe dane użytkownika (userName, email), który wywołał dane zdarzenie.
    *
    * @param limit - Maksymalna liczba wpisów do pobrania (domyślnie: 40).
-   * @returns Promise<IEntranceHistory[]> Lista wpisów historii.
+   * @returns {Promise<IEntranceHistory[]>} Lista wpisów historii.
    * @throws Error w przypadku błędu odczytu z bazy danych.
    */
   public async getHistory(limit: number = 40): Promise<IEntranceHistory[]> {
@@ -70,7 +70,7 @@ class EntrancesHistoryService {
   /**
    * Usuwa wszystkie wpisy z historii zdarzeń wejść (reset dziennika).
    *
-   * @returns Promise<{ acknowledged: boolean; deletedCount: number }> Wynik usunięcia dokumentów.
+   * @returns {Promise<{ acknowledged: boolean; deletedCount: number }>} Wynik usunięcia dokumentów.
    * @throws Error w przypadku niepowodzenia operacji w bazie danych.
    */
   public async resetHistory(): Promise<{ acknowledged: boolean; deletedCount: number }> {

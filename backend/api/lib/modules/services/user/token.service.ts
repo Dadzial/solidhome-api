@@ -32,7 +32,7 @@ class TokenService {
    * @param email - Adres e-mail użytkownika włączany do ładunku (payload) JWT.
    * @param userName - Nazwa użytkownika włączana do ładunku (payload) JWT.
    * @param rememberMe - Flaga określająca czas życia Refresh Tokena (30 dni vs 24h, domyślnie: false).
-   * @returns Promise<AuthTokens> Obiekt zawierający wygenerowaną parę: token (Access Token) i refreshToken.
+   * @returns {Promise<AuthTokens>} Obiekt zawierający wygenerowaną parę: token (Access Token) i refreshToken.
    * @throws Error w przypadku niepowodzenia zapisu sesji w bazie.
    */
   public async create(
@@ -103,7 +103,7 @@ class TokenService {
    * Sprawdza obecność Refresh Tokena w bazie danych, weryfikuje podpis JWT i generuje nowy Access Token (15m).
    *
    * @param refreshTokenValue - Wartość Refresh Tokena przekazana przez klienta.
-   * @returns Promise<AuthTokens> Obiekt z nowym Access Tokenem (token) i aktualnym Refresh Tokenem (refreshToken).
+   * @returns {Promise<AuthTokens>} Obiekt z nowym Access Tokenem (token) i aktualnym Refresh Tokenem (refreshToken).
    * @throws Error gdy Refresh Token jest nieprawidłowy, wygasł lub nie istnieje w bazie.
    */
   public async refresh(refreshTokenValue: string): Promise<AuthTokens> {
@@ -157,7 +157,7 @@ class TokenService {
    * Formatuje obiekt odpowiedzi zawierający czystą wartość tekstową tokenu oraz opcjonalnie refresh token.
    *
    * @param token - Dokument tokenu z bazy danych lub obiekt z polem value i refreshToken.
-   * @returns Obiekt z tokenem i opcjonalnym refreshToken gotowy do odesłania w odpowiedzi HTTP.
+   * @returns {Record<string, unknown>} Obiekt z tokenem i opcjonalnym refreshToken gotowy do odesłania w odpowiedzi HTTP.
    */
   public getToken(token: any): { token: string; refreshToken?: string } {
     if (!token) return { token: '' };
@@ -171,7 +171,7 @@ class TokenService {
    * Unieważnia aktywną sesję użytkownika poprzez usunięcie tokenu z bazy danych (wylogowanie).
    *
    * @param tokenValue - Wartość tokenu JWT do usunięcia.
-   * @returns Promise<any> Wynik operacji usunięcia z MongoDB.
+   * @returns {Promise<any>} Wynik operacji usunięcia z MongoDB.
    * @throws Error gdy token nie został znaleziony lub usunięty.
    */
   public async remove(tokenValue: string): Promise<any> {

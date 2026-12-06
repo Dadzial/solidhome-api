@@ -64,7 +64,6 @@ class EntrancesController implements Controller {
   /**
    * Zwraca aktualny stan wszystkich wejść dla interfejsu aplikacji klienckiej.
    * @route GET /api/entrances/status/app
-   * @access Private (Wymaga tokenu JWT)
    * @param _req - Zapytanie Express
    * @param res - Odpowiedź z listą dokumentów wejść
    * @returns {Promise<void>}
@@ -82,7 +81,6 @@ class EntrancesController implements Controller {
   /**
    * Obsługuje żądanie pobrania historii wejść.
    * @route GET /api/entrances/history
-   * @access Private (Wymaga tokenu JWT)
    * @param req - Zapytanie Express
    * @param res - Odpowiedź Express z historią wejść lub komunikatem błędu
    * @returns {Promise<void>}
@@ -101,7 +99,6 @@ class EntrancesController implements Controller {
   /**
    * Pobiera wszystkie reguły harmonogramu dla wejść.
    * @route GET /api/entrances/rules
-   * @access Private (Wymaga tokenu JWT)
    * @param _req - Zapytanie Express
    * @param res - Odpowiedź z tablicą reguł harmonogramu
    * @returns {Promise<void>}
@@ -119,7 +116,6 @@ class EntrancesController implements Controller {
   /**
    * Tworzy nową regułę harmonogramu dla wejść.
    * @route POST /api/entrances/rules
-   * @access Private (Wymaga tokenu JWT)
    * @param req - Zapytanie Express z ciałem { name, days, startTime, endTime, entrances }
    * @param res - Odpowiedź ze statusem 201 i utworzoną regułą
    * @returns {Promise<void>}
@@ -156,7 +152,6 @@ class EntrancesController implements Controller {
   /**
    * Obsługuje żądanie aktualizacji stanu wejścia.
    * @route POST /api/entrances/update
-   * @access Private (Wymaga tokenu JWT)
    * @param req - Zapytanie Express zawierające { name: string, state: 0 | 1 }
    * @param res - Odpowiedź Express z zaktualizowanym obiektem wejścia lub komunikatem błędu
    * @returns {Promise<void>}
@@ -194,7 +189,6 @@ class EntrancesController implements Controller {
   /**
    * Włącza lub wyłącza aktywność wybranej reguły harmonogramu.
    * @route PUT /api/entrances/rules/:id
-   * @access Private (Wymaga tokenu JWT)
    * @param req - Zapytanie Express z parametrem :id i opcjonalnym ciałem { active?: boolean }
    * @param res - Odpowiedź ze zaktualizowaną regułą
    * @returns {Promise<void>}
@@ -234,7 +228,6 @@ class EntrancesController implements Controller {
   /**
    * Obsługuje żądanie usunięcia historii otwierania i zamykania wejść.
    * @route DELETE /api/entrances/history/reset
-   * @access Private (Wymaga tokenu JWT)
    * @param _req - Zapytanie Express
    * @param res - Odpowiedź Express z potwierdzeniem wyczyszczenia historii
    * @returns {Promise<void>}
@@ -254,7 +247,6 @@ class EntrancesController implements Controller {
   /**
    * Usuwa regułę harmonogramu wejść.
    * @route DELETE /api/entrances/rules/:id
-   * @access Private (Wymaga tokenu JWT)
    * @param req - Zapytanie Express z parametrem :id
    * @param res - Odpowiedź potwierdzająca usunięcie
    * @returns {Promise<void>}

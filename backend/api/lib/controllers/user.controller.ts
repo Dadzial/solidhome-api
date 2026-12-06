@@ -64,10 +64,9 @@ class UserController implements Controller {
   /**
    * Rejestracja nowego użytkownika w systemie.
    * @route POST /api/user/create
-   * @access Private
    * @param req - Zapytanie Express (oczekuje w body: email, userName, password)
    * @param res - Odpowiedź Express z utworzonym obiektem użytkownika
-   * @returns 200 - Pomyślnie utworzono konto, 400 - Błąd walidacji lub tworzenia
+   * @returns {Promise<void>} 200 - Pomyślnie utworzono konto, 400 - Błąd walidacji lub tworzenia
    */
   private createNew = async (req: Request, res: Response): Promise<void> => {
     const schema = Joi.object({
@@ -115,10 +114,9 @@ class UserController implements Controller {
   /**
    * Aktualizacja danych użytkownika (np. e-mail, nazwa użytkownika, hasło).
    * @route POST /api/user/update
-   * @access Private
    * @param req - Zapytanie Express z nagłówkiem autoryzacyjnym (oczekuje w body: email?, userName?, currentPassword?, password?)
    * @param res - Odpowiedź Express z zaktualizowanym obiektem użytkownika
-   * @returns 200 - Pomyślnie zaktualizowano konto, 400 - Błąd walidacji, 401 - Nieautoryzowany, 409 - Duplikat, 500 - Błąd serwera
+   * @returns {Promise<void>} 200 - Pomyślnie zaktualizowano konto, 400 - Błąd walidacji, 401 - Nieautoryzowany, 409 - Duplikat, 500 - Błąd serwera
    */
   private updateUser = async (req: AuthRequest, res: Response): Promise<void> => {
     const schema = Joi.object({
@@ -206,10 +204,9 @@ class UserController implements Controller {
   /**
    * Uwierzytelnienie użytkownika (logowanie) i wygenerowanie tokenu JWT.
    * @route POST /api/user/auth
-   * @access Private
    * @param req - Zapytanie Express (oczekuje w body: userName, password, rememberMe?)
    * @param res - Odpowiedź Express z wygenerowanym tokenem JWT
-   * @returns 200 - Zalogowano pomyślnie, 400 - Błędne dane, 401 - Niepoprawne poświadczenia
+   * @returns {Promise<void>} 200 - Zalogowano pomyślnie, 400 - Błędne dane, 401 - Niepoprawne poświadczenia
    */
   private authenticate = async (req: Request, res: Response): Promise<void> => {
     const schema = Joi.object({
@@ -255,10 +252,9 @@ class UserController implements Controller {
   /**
    * Odświeżenie tokenu JWT na podstawie istniejącego tokenu.
    * @route POST /api/user/auth/refresh
-   * @access Private
    * @param req - Zapytanie Express (oczekuje w body: token)
    * @param res - Odpowiedź Express z nowym tokenem JWT
-   * @returns 200 - Token odświeżony pomyślnie, 400 - Brak tokenu, 401 - Niepoprawny/wygasły token
+   * @returns {Promise<void>} 200 - Token odświeżony pomyślnie, 400 - Brak tokenu, 401 - Niepoprawny/wygasły token
    */
   private refreshAuthenticate = async (req: Request, res: Response): Promise<void> => {
     const schema = Joi.object({
@@ -284,10 +280,9 @@ class UserController implements Controller {
   /**
    * Wysłanie 6-cyfrowego kodu weryfikacyjnego na podany adres e-mail w celu resetu hasła.
    * @route POST /api/user/reset/code
-   * @access Private
    * @param req - Zapytanie Express (oczekuje w body: email)
    * @param res - Odpowiedź Express z komunikatem o wysłaniu kodu
-   * @returns 200 - Kod wysłany (lub informacja neutralna ze względów bezpieczeństwa), 400/500 - Błąd
+   * @returns {Promise<void>} 200 - Kod wysłany (lub informacja neutralna ze względów bezpieczeństwa), 400/500 - Błąd
    */
   private sendVerificationCode = async (req: Request, res: Response): Promise<void> => {
     const schema = Joi.object({
@@ -331,10 +326,9 @@ class UserController implements Controller {
   /**
    * Zmiana hasła użytkownika na podstawie otrzymanego kodu weryfikacyjnego.
    * @route POST /api/user/reset/password
-   * @access Private
    * @param req - Zapytanie Express (oczekuje w body: code, password)
    * @param res - Odpowiedź Express z potwierdzeniem zmiany hasła
-   * @returns 200 - Hasło zmienione, 400 - Niepoprawny/wygasły kod, 500 - Błąd serwera
+   * @returns {Promise<void>} 200 - Hasło zmienione, 400 - Niepoprawny/wygasły kod, 500 - Błąd serwera
    */
   private resetPassword = async (req: Request, res: Response): Promise<void> => {
     const schema = Joi.object({
@@ -382,10 +376,9 @@ class UserController implements Controller {
   /**
    * Wylogowanie użytkownika i unieważnienie aktywnej sesji tokenu JWT.
    * @route DELETE /api/user/logout
-   * @access Private (wymaga nagłówka Authorization z Bearer tokenem)
    * @param req - Zapytanie Express z nagłówkiem autoryzacyjnym
    * @param res - Odpowiedź Express z potwierdzeniem wylogowania
-   * @returns 200 - Wylogowano pomyślnie, 400 - Brak tokenu, 401 - Błąd autoryzacji
+   * @returns {Promise<void>} 200 - Wylogowano pomyślnie, 400 - Brak tokenu, 401 - Błąd autoryzacji
    */
   private removeHashSession = async (req: AuthRequest, res: Response): Promise<void> => {
     try {

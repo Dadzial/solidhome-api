@@ -39,7 +39,6 @@ class EventsController implements Controller {
    * (Render/Nginx/Cloudflare) oraz keep-alive (15s) i rejestruje sesję w serwisie SSE.
    *
    * @route GET /api/events
-   * @access Private (Wymaga tokenu JWT)
    * @param req - Zapytanie Express
    * @param res - Odpowiedź Express ze strumieniem zdarzeń lub komunikatem błędu
    * @returns {Promise<void>}

@@ -37,7 +37,6 @@ class WeatherController implements Controller {
   /**
    * Pobiera bieżące dane pogody.
    * @route GET /api/weather/current
-   * @access Private
    * @param _req - Obiekt żądania HTTP.
    * @param res - Obiekt odpowiedzi HTTP.
    * @returns {void}
@@ -55,7 +54,6 @@ class WeatherController implements Controller {
   /**
    * Pobiera prognozę pogody.
    * @route GET /api/weather/forecast
-   * @access Private
    * @param _req - Obiekt żądania HTTP.
    * @param res - Obiekt odpowiedzi HTTP.
    * @returns {void}

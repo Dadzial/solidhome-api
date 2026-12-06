@@ -48,7 +48,6 @@ class MqttService {
 
   /**
    * Ustanawia połączenie z brokerem MQTT i konfiguruje obsługę zdarzeń.
-   * @private
    */
   private connect(): void {
     const clientId = `solidhome_api_${Math.random().toString(16).substring(2, 8)}`;
@@ -120,7 +119,7 @@ class MqttService {
    * @template T - Typ oczekiwanego ładunku wiadomości.
    * @param subTopic - Subtemat (np. `'lights/status'`) lub pełna ścieżka tematu.
    * @param handler - Funkcja wywoływana przy odebraniu wiadomości.
-   * @returns Funkcja wyrejestrowująca subskrybenta (unsubscribe).
+   * @returns {() => void} Funkcja wyrejestrowująca subskrybenta (unsubscribe).
    */
   public subscribe<T = unknown>(subTopic: string, handler: MqttMessageHandler<T>): () => void {
     const fullTopic = this.resolveFullTopic(subTopic);
@@ -210,7 +209,7 @@ class MqttService {
    * Pomocnicza metoda zamieniająca subtemat na pełny temat z uwzględnieniem prefiksu.
    *
    * @param subTopic - Subtemat (np. `'lights/status'`) lub pełna ścieżka tematu.
-   * @returns Pełna ścieżka tematu z prefiksem (np. `'solidhome/lights/status'`).
+   * @returns {string} Pełna ścieżka tematu z prefiksem (np. `'solidhome/lights/status'`).
    */
   private resolveFullTopic(subTopic: string): string {
     const prefix = config.mqttTopicPrefix;

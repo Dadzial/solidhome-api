@@ -59,9 +59,9 @@ class SseService {
   /**
    * Wysyła zdarzenie do wszystkich otwartych sesji SSE.
    *
-   * @param domain Domena zdarzenia ('lights', 'entrances', 'air', 'hardware', 'api')
-   * @param event Nazwa zdarzenia (np. 'light_updated')
-   * @param data Ładunek danych
+   * @param domain - Domena zdarzenia ('lights', 'entrances', 'air', 'hardware', 'api')
+   * @param event - Nazwa zdarzenia (np. 'light_updated')
+   * @param data - Ładunek danych
    */
   public broadcast<T>(domain: SseEvent['domain'], event: string, data: T): void {
     const payload: SseEvent<T> = {
@@ -81,7 +81,6 @@ class SseService {
    * Uruchamia cykliczne wysyłanie zdarzenia `api:ping` do aktywnych sesji SSE,
    * umożliwiając klientom niezawodne wykrywanie zerwania połączenia (watchdog).
    *
-   * @private
    * @param intervalMs - Interwał w milisekundach.
    * @returns {void}
    */

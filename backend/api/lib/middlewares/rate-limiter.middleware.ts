@@ -6,7 +6,7 @@ import rateLimit, { RateLimitRequestHandler } from 'express-rate-limit';
  * @param windowMs - Okno czasowe
  * @description - Funkcja tworząca middleware ograniczający liczbę żądań dla danej trasy Express.
  * Identyfikuje klienta po ID zalogowanego użytkownika (jeśli jest po middleware auth) lub po adresie IP.
- * @returns RateLimitRequestHandler - Middleware Express ograniczający liczbę żądań.
+ * @returns {RateLimitRequestHandler} - Middleware Express ograniczający liczbę żądań.
  */
 const createLimiter = (max: number, windowMs: number = 15 * 60 * 1000): RateLimitRequestHandler =>
   rateLimit({

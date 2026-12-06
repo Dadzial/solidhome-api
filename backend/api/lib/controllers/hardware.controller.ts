@@ -16,7 +16,7 @@ class HardwareController implements Controller {
   public router = Router();
 
   /**
-   * @param boardStatusService Serwis monitorujący status fizycznej płytki mikrokontrolera
+   * @param boardStatusService - Serwis monitorujący status fizycznej płytki mikrokontrolera
    * @constructor
    */
   constructor(private boardStatusService: HardwareStatusService) {
@@ -34,7 +34,6 @@ class HardwareController implements Controller {
   /**
    * Zwraca bieżący stan obecności fizycznej płytki w sieci (online / offline).
    * @route GET /api/hardware/status
-   * @access Public
    * @param _req - Obiekt żądania Express (nieużywane)
    * @param res - Obiekt odpowiedzi Express z informacją o stanie płytki
    * @returns {void}

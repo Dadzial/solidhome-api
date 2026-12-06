@@ -59,7 +59,6 @@ class LightsControlService {
    * Inicjalizuje domyślne punkty świetlne w bazie danych przy pierwszym starcie serwera.
    * Dzięki operatorowi $setOnInsert tworzy dokumenty ze stanem 0 tylko jeśli nie istnieją,
    * nie nadpisując włączonych świateł przy kolejnych restartach aplikacji.
-   * @private
    */
   private async initDefaultLights(): Promise<void> {
     try {
@@ -74,7 +73,7 @@ class LightsControlService {
   /**
    * Pobiera pełną listę świateł dla interfejsu aplikacji użytkownika.
    *
-   * @returns Promise<ILight[]>
+   * @returns {Promise<ILight[]>}
    */
   public async sendLightsStatusToApps(): Promise<ILight[]> {
     return await LightModel.find().lean();
@@ -88,7 +87,7 @@ class LightsControlService {
    * @param name - Nazwa przełączanego światła (np. 'living_room').
    * @param newState - Nowy stan zasilania: 0 (wyłączone) lub 1 (włączone).
    * @param userId - Opcjonalny identyfikator zalogowanego użytkownika dokonującego zmiany.
-   * @returns Promise<ILight> Zaktualizowany dokument światła.
+   * @returns {Promise<ILight>} Zaktualizowany dokument światła.
    * @throws Error gdy światło o podanej nazwie nie istnieje w bazie.
    */
   public async updateLightState(

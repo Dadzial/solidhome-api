@@ -39,7 +39,6 @@ class AirController implements Controller {
   /**
    * Pobiera najświeższy odczyt parametrów powietrza z czujnika.
    * @route GET /api/air/current
-   * @access Private (wymaga tokenu JWT)
    * @param _req - Zapytanie Express
    * @param res - Odpowiedź z bieżącymi danymi powietrza lub kod 503 gdy płytka offline
    */
@@ -61,7 +60,6 @@ class AirController implements Controller {
   /**
    * Pobiera zagregowaną historię pomiarów powietrza dla wybranego przedziału czasu ('today', 'week', 'month').
    * @route GET /api/air/history
-   * @access Private (wymaga tokenu JWT)
    * @param req - Zapytanie Express (opcjonalny query param ?timeframe=today|week|month)
    * @param res - Odpowiedź ze statystykami IAirHistoryResponse
    */
@@ -89,7 +87,6 @@ class AirController implements Controller {
   /**
    * Usuwa całą zapisaną historię pomiarów powietrza z bazy danych.
    * @route DELETE /api/air/history/clear
-   * @access Private (wymaga tokenu JWT)
    * @param _req - Zapytanie Express
    * @param res - Odpowiedź z potwierdzeniem wyczyszczenia bazy
    */

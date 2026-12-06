@@ -24,7 +24,7 @@ const fileFormat = format.combine(
 /**
  * @const consoleFormat
  * @description Kolorowany, czytelny format wyjściowy dla konsoli deweloperskiej: [TIMESTAMP] LEVEL: MESSAGE.
- * @returns string - Sformatowany wpis logu do konsoli.
+ * @returns {string} - Sformatowany wpis logu do konsoli.
  */
 const consoleFormat = format.combine(
   format.colorize(),

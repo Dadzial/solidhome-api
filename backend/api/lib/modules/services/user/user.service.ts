@@ -12,7 +12,7 @@ class UserService {
    * Tworzy nowy profil użytkownika w bazie danych.
    *
    * @param user - Obiekt z danymi użytkownika (np. email, userName).
-   * @returns Promise<IUser> Utworzony dokument użytkownika.
+   * @returns {Promise<IUser>} Utworzony dokument użytkownika.
    * @throws Error w przypadku niepowodzenia zapisu do bazy danych.
    */
   public async create(user: Partial<IUser>): Promise<IUser> {
@@ -30,7 +30,7 @@ class UserService {
    * Wyszukuje użytkownika po identyfikatorze ID.
    *
    * @param id - Identyfikator użytkownika w bazie MongoDB.
-   * @returns Promise<IUser | null> Znaleziony dokument użytkownika lub null.
+   * @returns {Promise<IUser | null>} Znaleziony dokument użytkownika lub null.
    */
   public async getById(id: string | Types.ObjectId): Promise<IUser | null> {
     try {
@@ -49,7 +49,7 @@ class UserService {
    * Wyszukuje użytkownika po adresie e-mail lub nazwie użytkownika (loginie).
    *
    * @param name - Adres e-mail lub nazwa użytkownika przesłana do wyszukania.
-   * @returns Promise<IUser | null> Znaleziony dokument użytkownika lub null, jeśli nie znaleziono dopasowania.
+   * @returns {Promise<IUser | null>} Znaleziony dokument użytkownika lub null, jeśli nie znaleziono dopasowania.
    * @throws Error w przypadku błędu odczytu z bazy danych.
    */
   public async getByEmailOrName(name: string): Promise<IUser | null> {

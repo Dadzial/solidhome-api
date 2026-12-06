@@ -49,7 +49,6 @@ class EntrancesService {
    * Inicjalizuje domyślne wejścia w bazie danych przy pierwszym starcie serwera.
    * Dzięki operatorowi $setOnInsert tworzy dokumenty ze stanem 0 tylko jeśli nie istnieją,
    * nie nadpisując aktualnego stanu wejść przy kolejnych restartach aplikacji.
-   * @private
    */
   private async initDefaultEntrances(): Promise<void> {
     try {
@@ -64,7 +63,7 @@ class EntrancesService {
   /**
    * Pobiera pełną listę wejść dla interfejsu aplikacji klienckiej.
    *
-   * @returns Promise<IEntrance[]>
+   * @returns {Promise<IEntrance[]>}
    */
   public async sendEntrancesStatusToApps(): Promise<IEntrance[]> {
     return await EntranceModel.find().lean();
@@ -78,7 +77,7 @@ class EntrancesService {
    * @param name - Nazwa przełączanego wejścia (np. 'garage_gate').
    * @param newState - Nowy stan wejścia: 0 (zamknięte) lub 1 (otwarte).
    * @param userId - Opcjonalny identyfikator zalogowanego użytkownika dokonującego zmiany.
-   * @returns Promise<IEntrance> Zaktualizowany dokument wejścia.
+   * @returns {Promise<IEntrance>} Zaktualizowany dokument wejścia.
    * @throws Error gdy wejście o podanej nazwie nie istnieje w bazie lub płytka jest offline.
    */
   public async updateEntranceState(
@@ -120,7 +119,6 @@ class EntrancesService {
    *
    * @param name - Nazwa przełączanego wejścia.
    * @param state - Nowy stan wejścia (0 lub 1).
-   * @private
    */
   private enqueueEntranceMqttPublish(name: string, state: number): void {
     this.mqttPublishQueue.push(() => {
@@ -138,7 +136,6 @@ class EntrancesService {
 
   /**
    * Przetwarza kolejne zadanie z kolejki publikacji MQTT i planuje następne z odstępem `mqttPublishIntervalMs`.
-   * @private
    */
   private processMqttQueue(): void {
     const task = this.mqttPublishQueue.shift();

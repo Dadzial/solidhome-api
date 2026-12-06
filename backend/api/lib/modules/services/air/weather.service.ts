@@ -45,7 +45,6 @@ class WeatherService {
   /**
    * Uruchamia cykliczny broadcast danych pogodowych przez SSE.
    *
-   * @private
    * @param intervalMs - Czas pomiędzy kolejnymi rozgłoszeniami w milisekundach.
    * @returns {void}
    */

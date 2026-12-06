@@ -23,7 +23,7 @@ class LightsHistoryService {
    * @param name - Nazwa przełączonego światła (np. 'living_room').
    * @param state - Nowy zarejestrowany stan zasilania: 0 (wyłączone) lub 1 (włączone).
    * @param userId - Opcjonalny identyfikator użytkownika, który dokonał przełączenia.
-   * @returns Promise<ILightHistory> Utworzony wpis historii.
+   * @returns {Promise<ILightHistory>} Utworzony wpis historii.
    * @throws Error w przypadku niepowodzenia zapisu do bazy danych.
    */
   public async addHistoryEntry(
@@ -51,7 +51,7 @@ class LightsHistoryService {
    * Dołącza podstawowe dane użytkownika (userName, email), który wywołał dane zdarzenie.
    *
    * @param limit - Maksymalna liczba wpisów do pobrania (domyślnie: 100).
-   * @returns Promise<ILightHistory[]> Lista wpisów historii.
+   * @returns {Promise<ILightHistory[]>} Lista wpisów historii.
    * @throws Error w przypadku błędu odczytu z bazy danych.
    */
   public async getHistory(limit: number = 40): Promise<ILightHistory[]> {
@@ -71,7 +71,7 @@ class LightsHistoryService {
   /**
    * Usuwa wszystkie wpisy z historii przełączeń świateł (reset dziennika).
    *
-   * @returns Promise<{ acknowledged: boolean; deletedCount: number }> Wynik usunięcia dokumentów.
+   * @returns {Promise<{ acknowledged: boolean; deletedCount: number }>} Wynik usunięcia dokumentów.
    * @throws Error w przypadku niepowodzenia operacji w bazie danych.
    */
   public async resetHistory(): Promise<{ acknowledged: boolean; deletedCount: number }> {

@@ -132,7 +132,7 @@ class LightsScheduleService {
   /**
    * Pobiera listę wszystkich reguł harmonogramu posortowanych od najnowszych.
    *
-   * @returns Promise<ILightSchedule[]>
+   * @returns {Promise<ILightSchedule[]>}
    */
   public async getRules(): Promise<ILightSchedule[]> {
     try {

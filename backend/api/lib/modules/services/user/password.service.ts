@@ -13,7 +13,7 @@ class PasswordService {
    *
    * @param userId - Identyfikator użytkownika, którego hasło jest sprawdzane.
    * @param plainPassword - Hasło w postaci jawnej przesłane podczas logowania.
-   * @returns Promise<boolean> True jeśli hasło jest poprawne, false w przeciwnym razie.
+   * @returns {Promise<boolean>} True jeśli hasło jest poprawne, false w przeciwnym razie.
    */
   public async authorize(userId: Types.ObjectId, plainPassword: string): Promise<boolean> {
     try {
@@ -34,7 +34,7 @@ class PasswordService {
    * Generuje bezpieczny hash bcrypt dla podanego hasła tekstowego (10 rund soli).
    *
    * @param password - Hasło w postaci jawnej do zahashowania.
-   * @returns Promise<string> Wygenerowany hash hasła.
+   * @returns {Promise<string>} Wygenerowany hash hasła.
    * @throws Error w przypadku niepowodzenia procesu hashowania.
    */
   public async hashPassword(password: string): Promise<string> {
@@ -53,7 +53,7 @@ class PasswordService {
    * Tworzy nowy rekord hasła lub aktualizuje istniejące hasło dla danego użytkownika.
    *
    * @param params - Obiekt zawierający userId oraz nowe hasło (w postaci jawnej).
-   * @returns Promise<void>
+   * @returns {Promise<void>}
    * @throws Error w przypadku błędu zapisu do bazy danych.
    */
   public async createOrUpdate({

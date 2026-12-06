@@ -17,7 +17,7 @@ const ALL_MONTH_WEEKS = ['Tydz 1', 'Tydz 2', 'Tydz 3', 'Tydz 4'];
  * Formatuje datę do postaci lokalnego czasu HH:mm (np. '18:05').
  *
  * @param date - Obiekt Date do sformatowania.
- * @returns string
+ * @returns {string}
  */
 const getTimeString = (date: Date): string => {
   const hours = String(date.getHours()).padStart(2, '0');
