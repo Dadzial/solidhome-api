@@ -2,6 +2,7 @@ import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import EntrancesScheduleService from '../../../lib/modules/services/entrances/entrances-schedule.service';
 import EntrancesService from '../../../lib/modules/services/entrances/entrances.service';
 import EntranceScheduleModel from '../../../lib/modules/schemas/entrances/entrances-schedule.schema';
+import SseService from '../../../lib/modules/services/sse/sse.service';
 import { Types } from 'mongoose';
 
 describe('EntrancesScheduleService', () => {
@@ -171,7 +172,11 @@ describe('EntrancesScheduleService', () => {
       const mockEntrancesService = {
         updateEntranceState: vi.fn().mockResolvedValue({}),
       } as unknown as EntrancesService;
-      const scheduledService = new EntrancesScheduleService(mockEntrancesService, 60_000);
+      const scheduledService = new EntrancesScheduleService(
+        mockEntrancesService,
+        undefined,
+        60_000,
+      );
 
       try {
         // 2026-12-07 is Monday -> dayIndex = 0
@@ -206,6 +211,40 @@ describe('EntrancesScheduleService', () => {
         );
       } finally {
         scheduledService.stopScheduler();
+      }
+    });
+  });
+
+  describe('SSE schedule_updated broadcast', () => {
+    it('should broadcast schedule_updated on createRule, toggleRule and deleteRule when SSE sessions are active', async () => {
+      const mockSse = {
+        activeSessionsCount: 1,
+        broadcast: vi.fn(),
+      } as unknown as SseService;
+      const sseScheduleService = new EntrancesScheduleService(undefined, mockSse, 60_000);
+
+      try {
+        const created = await sseScheduleService.createRule({
+          name: 'SSE Entrance Rule',
+          days: [0],
+          startTime: '07:00',
+          endTime: '07:15',
+          entrances: ['garage_gate'],
+        });
+        expect(mockSse.broadcast).toHaveBeenCalledWith(
+          'entrances',
+          'schedule_updated',
+          expect.any(Array),
+        );
+
+        await sseScheduleService.toggleRule(created._id.toString(), false);
+        expect(mockSse.broadcast).toHaveBeenCalledTimes(2);
+
+        await sseScheduleService.deleteRule(created._id.toString());
+        expect(mockSse.broadcast).toHaveBeenCalledTimes(3);
+        expect(mockSse.broadcast).toHaveBeenLastCalledWith('entrances', 'schedule_updated', []);
+      } finally {
+        sseScheduleService.stopScheduler();
       }
     });
   });

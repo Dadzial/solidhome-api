@@ -3,6 +3,7 @@ import { IEntranceSchedule } from '../../models/entrances/entrances-schedule.mod
 import { Types } from 'mongoose';
 import logger from '../../../utils/logger';
 import EntrancesService from './entrances.service';
+import SseService from '../sse/sse.service';
 import {
   DEFAULT_SCHEDULE_CHECK_INTERVAL_MS,
   getScheduleTimeContext,
@@ -37,10 +38,12 @@ class EntrancesScheduleService {
   /**
    * @constructor
    * @param entrancesService - Opcjonalny serwis sterowania wejściami do automatycznego wykonywania reguł.
+   * @param sseService - Opcjonalny serwis odpowiedzialny za obsługę Server-Sent Events.
    * @param checkIntervalMs - Częstotliwość sprawdzania harmonogramu w milisekundach.
    */
   constructor(
     private entrancesService?: EntrancesService,
+    private sseService?: SseService,
     checkIntervalMs: number = DEFAULT_SCHEDULE_CHECK_INTERVAL_MS,
   ) {
     this.startScheduler(checkIntervalMs);
@@ -158,6 +161,7 @@ class EntrancesScheduleService {
         userId: data.userId,
       });
       logger.info(`Created new entrance schedule rule "${rule.name}" (${rule._id})`);
+      await this.broadcastRules();
       return rule;
     } catch (error) {
       logger.error('Error creating entrance schedule rule:', error);
@@ -186,6 +190,7 @@ class EntrancesScheduleService {
       logger.info(
         `Toggled entrance schedule rule "${rule.name}" (${rule._id}) active: ${rule.active}`,
       );
+      await this.broadcastRules();
       return rule;
     } catch (error) {
       logger.error(`Error toggling entrance schedule rule ${id}:`, error);
@@ -206,10 +211,32 @@ class EntrancesScheduleService {
       }
       const result = await EntranceScheduleModel.deleteOne({ _id: new Types.ObjectId(id) });
       logger.info(`Deleted entrance schedule rule ${id}, deletedCount: ${result.deletedCount}`);
+      if (result.deletedCount > 0) {
+        await this.broadcastRules();
+      }
       return result.deletedCount > 0;
     } catch (error) {
       logger.error(`Error deleting entrance schedule rule ${id}:`, error);
       throw error;
+    }
+  }
+
+  /**
+   * Pobiera aktualną listę reguł harmonogramu wejść i rozgłasza ją przez SSE,
+   * jeśli istnieje co najmniej jedna aktywna sesja SSE.
+   *
+   * @returns {Promise<void>}
+   */
+  private async broadcastRules(): Promise<void> {
+    if (!this.sseService || this.sseService.activeSessionsCount === 0) {
+      return;
+    }
+
+    try {
+      const rules = await this.getRules();
+      this.sseService.broadcast('entrances', 'schedule_updated', rules);
+    } catch (error) {
+      logger.error('Error broadcasting entrance schedule rules via SSE:', error);
     }
   }
 }

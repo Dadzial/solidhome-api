@@ -4,6 +4,7 @@ import LightsControlService, {
   DEFAULT_LIGHTS,
 } from '../../../lib/modules/services/lights/lights-control.service';
 import LightScheduleModel from '../../../lib/modules/schemas/lights/lights-schedule.schema';
+import SseService from '../../../lib/modules/services/sse/sse.service';
 import { Types } from 'mongoose';
 
 describe('LightsScheduleService', () => {
@@ -207,7 +208,7 @@ describe('LightsScheduleService', () => {
       const mockLightsService = {
         updateLightState: vi.fn().mockResolvedValue({}),
       } as unknown as LightsControlService;
-      const scheduledService = new LightsScheduleService(mockLightsService, 60_000);
+      const scheduledService = new LightsScheduleService(mockLightsService, undefined, 60_000);
 
       try {
         await scheduledService.createRule({
@@ -233,6 +234,40 @@ describe('LightsScheduleService', () => {
         }
       } finally {
         scheduledService.stopScheduler();
+      }
+    });
+  });
+
+  describe('SSE schedule_updated broadcast', () => {
+    it('should broadcast schedule_updated on createRule, toggleRule and deleteRule when SSE sessions are active', async () => {
+      const mockSse = {
+        activeSessionsCount: 1,
+        broadcast: vi.fn(),
+      } as unknown as SseService;
+      const sseScheduleService = new LightsScheduleService(undefined, mockSse, 60_000);
+
+      try {
+        const created = await sseScheduleService.createRule({
+          name: 'SSE Light Rule',
+          days: [0],
+          startTime: '18:00',
+          endTime: '22:00',
+          rooms: ['living_room'],
+        });
+        expect(mockSse.broadcast).toHaveBeenCalledWith(
+          'lights',
+          'schedule_updated',
+          expect.any(Array),
+        );
+
+        await sseScheduleService.toggleRule(created._id.toString(), false);
+        expect(mockSse.broadcast).toHaveBeenCalledTimes(2);
+
+        await sseScheduleService.deleteRule(created._id.toString());
+        expect(mockSse.broadcast).toHaveBeenCalledTimes(3);
+        expect(mockSse.broadcast).toHaveBeenLastCalledWith('lights', 'schedule_updated', []);
+      } finally {
+        sseScheduleService.stopScheduler();
       }
     });
   });

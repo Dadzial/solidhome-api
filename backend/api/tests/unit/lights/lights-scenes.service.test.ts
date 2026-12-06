@@ -1,6 +1,7 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import LightsScenesService from '../../../lib/modules/services/lights/lights-scenes.service';
 import LightSceneModel from '../../../lib/modules/schemas/lights/lights-scene.schema';
+import SseService from '../../../lib/modules/services/sse/sse.service';
 import { Types } from 'mongoose';
 
 describe('LightsScenesService', () => {
@@ -161,6 +162,30 @@ describe('LightsScenesService', () => {
       );
 
       await expect(service.deleteScene(id)).rejects.toThrow('Delete error');
+    });
+  });
+
+  describe('SSE scenes_updated broadcast', () => {
+    it('should broadcast scenes_updated on createScene, toggleScene and deleteScene when SSE sessions are active', async () => {
+      const mockSse = {
+        activeSessionsCount: 1,
+        broadcast: vi.fn(),
+      } as unknown as SseService;
+      const sseService = new LightsScenesService(mockSse);
+
+      const created = await sseService.createScene({
+        name: 'Kino',
+        icon: 'film',
+        rooms: ['living_room'],
+      });
+      expect(mockSse.broadcast).toHaveBeenCalledWith('lights', 'scenes_updated', expect.any(Array));
+
+      await sseService.toggleScene(created._id.toString(), true);
+      expect(mockSse.broadcast).toHaveBeenCalledTimes(2);
+
+      await sseService.deleteScene(created._id.toString());
+      expect(mockSse.broadcast).toHaveBeenCalledTimes(3);
+      expect(mockSse.broadcast).toHaveBeenLastCalledWith('lights', 'scenes_updated', []);
     });
   });
 });

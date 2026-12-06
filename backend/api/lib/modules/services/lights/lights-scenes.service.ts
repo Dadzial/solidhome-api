@@ -2,6 +2,7 @@ import LightSceneModel from '../../schemas/lights/lights-scene.schema';
 import { ILightScene } from '../../models/lights/lights-scene.model';
 import { Types } from 'mongoose';
 import logger from '../../../utils/logger';
+import SseService from '../sse/sse.service';
 
 /**
  * @interface CreateSceneData
@@ -20,6 +21,12 @@ export interface CreateSceneData {
  * Umożliwia pobieranie, tworzenie, przełączanie stanu aktywności oraz usuwanie scen oświetlenia.
  */
 class LightsScenesService {
+  /**
+   * @constructor
+   * @param sseService - Opcjonalny serwis odpowiedzialny za obsługę Server-Sent Events.
+   */
+  constructor(private sseService?: SseService) {}
+
   /**
    * Pobiera listę wszystkich scen posortowanych od najnowszych.
    *
@@ -50,6 +57,7 @@ class LightsScenesService {
         userId: data.userId,
       });
       logger.info(`Created new scene "${scene.name}" (${scene._id})`);
+      await this.broadcastScenes();
       return scene;
     } catch (error) {
       logger.error('Error creating scene:', error);
@@ -76,6 +84,7 @@ class LightsScenesService {
       scene.active = typeof active === 'boolean' ? active : !scene.active;
       await scene.save();
       logger.info(`Toggled scene "${scene.name}" (${scene._id}) active: ${scene.active}`);
+      await this.broadcastScenes();
       return scene;
     } catch (error) {
       logger.error(`Error toggling scene ${id}:`, error);
@@ -97,12 +106,32 @@ class LightsScenesService {
       const result = await LightSceneModel.findByIdAndDelete(id);
       if (result) {
         logger.info(`Deleted scene "${result.name}" (${id})`);
+        await this.broadcastScenes();
         return true;
       }
       return false;
     } catch (error) {
       logger.error(`Error deleting scene ${id}:`, error);
       throw error;
+    }
+  }
+
+  /**
+   * Pobiera aktualną listę scen i rozgłasza ją przez SSE,
+   * jeśli istnieje co najmniej jedna aktywna sesja SSE.
+   *
+   * @returns {Promise<void>}
+   */
+  private async broadcastScenes(): Promise<void> {
+    if (!this.sseService || this.sseService.activeSessionsCount === 0) {
+      return;
+    }
+
+    try {
+      const scenes = await this.getScenes();
+      this.sseService.broadcast('lights', 'scenes_updated', scenes);
+    } catch (error) {
+      logger.error('Error broadcasting light scenes via SSE:', error);
     }
   }
 }

@@ -3,6 +3,7 @@ import { ILightSchedule } from '../../models/lights/lights-schedule.model';
 import { Types } from 'mongoose';
 import logger from '../../../utils/logger';
 import LightsControlService, { DEFAULT_LIGHTS } from './lights-control.service';
+import SseService from '../sse/sse.service';
 import {
   DEFAULT_SCHEDULE_CHECK_INTERVAL_MS,
   getScheduleTimeContext,
@@ -37,10 +38,12 @@ class LightsScheduleService {
   /**
    * @constructor
    * @param lightsService - Opcjonalny serwis sterowania światłami do automatycznego wykonywania reguł.
+   * @param sseService - Opcjonalny serwis odpowiedzialny za obsługę Server-Sent Events.
    * @param checkIntervalMs - Częstotliwość sprawdzania harmonogramu w milisekundach.
    */
   constructor(
     private lightsService?: LightsControlService,
+    private sseService?: SseService,
     checkIntervalMs: number = DEFAULT_SCHEDULE_CHECK_INTERVAL_MS,
   ) {
     this.startScheduler(checkIntervalMs);
@@ -158,6 +161,7 @@ class LightsScheduleService {
         userId: data.userId,
       });
       logger.info(`Created new schedule rule "${rule.name}" (${rule._id})`);
+      await this.broadcastRules();
       return rule;
     } catch (error) {
       logger.error('Error creating schedule rule:', error);
@@ -184,6 +188,7 @@ class LightsScheduleService {
       rule.active = typeof active === 'boolean' ? active : !rule.active;
       await rule.save();
       logger.info(`Toggled schedule rule "${rule.name}" (${rule._id}) active: ${rule.active}`);
+      await this.broadcastRules();
       return rule;
     } catch (error) {
       logger.error(`Error toggling schedule rule ${id}:`, error);
@@ -204,10 +209,32 @@ class LightsScheduleService {
       }
       const result = await LightScheduleModel.deleteOne({ _id: new Types.ObjectId(id) });
       logger.info(`Deleted schedule rule ${id}, deletedCount: ${result.deletedCount}`);
+      if (result.deletedCount > 0) {
+        await this.broadcastRules();
+      }
       return result.deletedCount > 0;
     } catch (error) {
       logger.error(`Error deleting schedule rule ${id}:`, error);
       throw error;
+    }
+  }
+
+  /**
+   * Pobiera aktualną listę reguł harmonogramu świateł i rozgłasza ją przez SSE,
+   * jeśli istnieje co najmniej jedna aktywna sesja SSE.
+   *
+   * @returns {Promise<void>}
+   */
+  private async broadcastRules(): Promise<void> {
+    if (!this.sseService || this.sseService.activeSessionsCount === 0) {
+      return;
+    }
+
+    try {
+      const rules = await this.getRules();
+      this.sseService.broadcast('lights', 'schedule_updated', rules);
+    } catch (error) {
+      logger.error('Error broadcasting light schedule rules via SSE:', error);
     }
   }
 }
