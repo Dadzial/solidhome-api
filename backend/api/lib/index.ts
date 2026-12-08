@@ -8,6 +8,7 @@ import EventController from './controllers/events.controller';
 import DocController from './controllers/doc.controller';
 import HardwareController from './controllers/hardware.controller';
 import EntrancesController from './controllers/entrances.controller';
+import SecurityController from "./controllers/security.controller";
 import UserService from './modules/services/user/user.service';
 import TokenService from './modules/services/user/token.service';
 import PasswordService from './modules/services/user/password.service';
@@ -72,6 +73,7 @@ function createControllers(): Controller[] {
       lightsScheduleService,
       lightsScenesService,
     ),
+    new SecurityController(),
     new EntrancesController(entrancesService, entrancesHistoryService, entrancesScheduleService),
     new EventController(sseService),
     new HealthController(),
