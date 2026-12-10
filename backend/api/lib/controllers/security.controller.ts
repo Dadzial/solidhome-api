@@ -41,12 +41,7 @@ class SecurityController implements Controller {
    * @returns {void}
    */
   private initializeRoutes(): void {
-    this.router.get(
-      `${this.path}/status/app`,
-      auth,
-      SecurityLimiter,
-      this.giveSecurityStatusToApp,
-    );
+    this.router.get(`${this.path}/status/app`, auth, SecurityLimiter, this.giveSecurityStatusToApp);
     this.router.get(`${this.path}/history`, auth, SecurityLimiter, this.getSecurityHistory);
     this.router.get(`${this.path}/rules`, auth, SecurityLimiter, this.getSecurityRules);
     this.router.post(`${this.path}/rules`, auth, SecurityLimiter, this.createSecurityRule);
