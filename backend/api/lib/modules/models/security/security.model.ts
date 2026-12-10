@@ -10,5 +10,6 @@ export interface ISecuritySensor {
   name: string;
   state: number;
   motionState?: number;
+  room?: string;
   updatedAt?: Date;
 }

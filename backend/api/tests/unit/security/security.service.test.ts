@@ -87,6 +87,7 @@ describe('SecurityService', () => {
         name: 'motion_sensor',
         state: 1,
         motionState: 0,
+        room: 'garage',
       });
     });
 
@@ -127,6 +128,7 @@ describe('SecurityService', () => {
         name: 'motion_sensor',
         state: 1,
         motionState: 1,
+        room: 'garage',
       });
     });
   });

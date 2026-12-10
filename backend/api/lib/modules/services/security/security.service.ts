@@ -14,6 +14,14 @@ import SecurityHistoryService from './security-history.service';
 export const DEFAULT_SECURITY_SENSORS = ['motion_sensor'];
 
 /**
+ * @const DEFAULT_SECURITY_ROOMS
+ * @description Opcjonalne mapowanie domyślnych czujników bezpieczeństwa na pomieszczenia.
+ */
+export const DEFAULT_SECURITY_ROOMS: Record<string, string> = {
+  motion_sensor: 'garage',
+};
+
+/**
  * @class SecurityService
  * @description Serwis zarządzający aktualnym stanem czujników bezpieczeństwa w systemie.
  * Odpowiada za synchronizację sprzętową z mikrokontrolerem NXP przez MQTT, obsługę sterowania
@@ -52,9 +60,13 @@ class SecurityService {
   private async initDefaultSensors(): Promise<void> {
     try {
       for (const name of DEFAULT_SECURITY_SENSORS) {
+        const room = DEFAULT_SECURITY_ROOMS[name];
         await SecurityModel.updateOne(
           { name },
-          { $setOnInsert: { state: 0, motionState: 0 } },
+          {
+            $setOnInsert: { state: 0, motionState: 0 },
+            ...(room ? { $set: { room } } : {}),
+          },
           { upsert: true },
         );
       }
@@ -100,6 +112,7 @@ class SecurityService {
               name: sensor.name,
               state: sensor.state,
               motionState: sensor.motionState,
+              ...(sensor.room ? { room: sensor.room } : {}),
             });
           }
         }
@@ -159,6 +172,7 @@ class SecurityService {
           name,
           state: newState,
           motionState: sensor.motionState ?? 0,
+          ...(sensor.room ? { room: sensor.room } : {}),
         });
       }
     }
