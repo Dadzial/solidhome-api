@@ -825,6 +825,198 @@ export const swaggerDocument = {
       },
     },
 
+    '/api/security/status/app': {
+      get: {
+        tags: ['Bezpieczeństwo - Sterowanie'],
+        summary: 'Pobiera aktualny stan wszystkich czujników bezpieczeństwa dla aplikacji',
+        responses: {
+          200: {
+            description: 'Lista czujników bezpieczeństwa wraz ze stanem aktywności i detekcji',
+            content: {
+              'application/json': {
+                schema: {
+                  type: 'array',
+                  items: {
+                    type: 'object',
+                    properties: {
+                      _id: { type: 'string', example: '6af9d1abcdb04ad922bb2b91' },
+                      name: { type: 'string', example: 'motion_sensor' },
+                      state: { type: 'integer', enum: [0, 1], example: 1 },
+                      motionState: { type: 'integer', enum: [0, 1], example: 0 },
+                      updatedAt: {
+                        type: 'string',
+                        format: 'date-time',
+                        example: '2026-12-10T18:30:00.000Z',
+                      },
+                    },
+                  },
+                },
+              },
+            },
+          },
+          401: { description: 'Brak autoryzacji' },
+          500: { description: 'Błąd serwera' },
+        },
+      },
+    },
+
+    '/api/security/update': {
+      post: {
+        tags: ['Bezpieczeństwo - Sterowanie'],
+        summary: 'Włącza lub wyłącza wybrany czujnik bezpieczeństwa (wysyła MQTT + SSE)',
+        requestBody: {
+          required: true,
+          content: {
+            'application/json': {
+              schema: {
+                type: 'object',
+                required: ['name', 'state'],
+                properties: {
+                  name: { type: 'string', example: 'motion_sensor' },
+                  state: { type: 'integer', enum: [0, 1], example: 1 },
+                },
+              },
+            },
+          },
+        },
+        responses: {
+          200: { description: 'Zaktualizowany obiekt czujnika' },
+          400: { description: 'Nieprawidłowe dane lub nieznany czujnik' },
+          401: { description: 'Brak autoryzacji' },
+          503: { description: 'Płytka sterownika jest offline' },
+        },
+      },
+    },
+
+    '/api/security/history': {
+      get: {
+        tags: ['Bezpieczeństwo - Historia'],
+        summary: 'Pobiera historię włączeń i wyłączeń czujników bezpieczeństwa',
+        parameters: [
+          {
+            name: 'limit',
+            in: 'query',
+            required: false,
+            description: 'Maksymalna liczba wpisów do pobrania (domyślnie 40)',
+            schema: { type: 'integer', example: 20 },
+          },
+        ],
+        responses: {
+          200: { description: 'Lista wpisów historii bezpieczeństwa z danymi użytkownika' },
+          401: { description: 'Brak autoryzacji' },
+        },
+      },
+    },
+
+    '/api/security/history/reset': {
+      delete: {
+        tags: ['Bezpieczeństwo - Historia'],
+        summary: 'Usuwa całą historię zdarzeń bezpieczeństwa',
+        responses: {
+          200: { description: 'Historia bezpieczeństwa została wyczyszczona' },
+          401: { description: 'Brak autoryzacji' },
+        },
+      },
+    },
+
+    '/api/security/rules': {
+      get: {
+        tags: ['Bezpieczeństwo - Harmonogram'],
+        summary: 'Pobiera listę wszystkich reguł harmonogramu bezpieczeństwa',
+        responses: {
+          200: { description: 'Lista aktywnych i nieaktywnych reguł harmonogramu' },
+          401: { description: 'Brak autoryzacji' },
+        },
+      },
+      post: {
+        tags: ['Bezpieczeństwo - Harmonogram'],
+        summary: 'Tworzy nową regułę harmonogramu bezpieczeństwa',
+        requestBody: {
+          required: true,
+          content: {
+            'application/json': {
+              schema: {
+                type: 'object',
+                required: ['name', 'days', 'startTime', 'endTime'],
+                properties: {
+                  name: { type: 'string', example: 'Ochrona nocna' },
+                  days: {
+                    type: 'array',
+                    items: { type: 'integer', minimum: 0, maximum: 6 },
+                    example: [0, 1, 2, 3, 4, 5, 6],
+                    description: 'Dni tygodnia (0 = poniedziałek, ..., 6 = niedziela)',
+                  },
+                  startTime: { type: 'string', example: '23:00' },
+                  endTime: { type: 'string', example: '06:00' },
+                  sensors: {
+                    type: 'array',
+                    items: { type: 'string' },
+                    example: ['motion_sensor'],
+                  },
+                },
+              },
+            },
+          },
+        },
+        responses: {
+          201: { description: 'Reguła utworzona pomyślnie' },
+          400: { description: 'Błąd walidacji danych reguły' },
+          401: { description: 'Brak autoryzacji' },
+        },
+      },
+    },
+
+    '/api/security/rules/{id}': {
+      put: {
+        tags: ['Bezpieczeństwo - Harmonogram'],
+        summary: 'Włącza lub wyłącza wybraną regułę harmonogramu bezpieczeństwa',
+        parameters: [
+          {
+            name: 'id',
+            in: 'path',
+            required: true,
+            description: 'Identyfikator reguły (ObjectId)',
+            schema: { type: 'string', example: '6af9d1abcdb04ad922bb2b8b' },
+          },
+        ],
+        requestBody: {
+          content: {
+            'application/json': {
+              schema: {
+                type: 'object',
+                properties: {
+                  active: { type: 'boolean', example: false },
+                },
+              },
+            },
+          },
+        },
+        responses: {
+          200: { description: 'Status reguły zaktualizowany' },
+          400: { description: 'Nieprawidłowy format ID' },
+          404: { description: 'Reguła nie znaleziona' },
+        },
+      },
+      delete: {
+        tags: ['Bezpieczeństwo - Harmonogram'],
+        summary: 'Usuwa wybraną regułę harmonogramu bezpieczeństwa',
+        parameters: [
+          {
+            name: 'id',
+            in: 'path',
+            required: true,
+            description: 'Identyfikator reguły (ObjectId)',
+            schema: { type: 'string', example: '6af9d1abcdb04ad922bb2b8b' },
+          },
+        ],
+        responses: {
+          200: { description: 'Reguła usunięta pomyślnie' },
+          400: { description: 'Nieprawidłowy format ID' },
+          404: { description: 'Reguła nie znaleziona' },
+        },
+      },
+    },
+
     '/api/air/current': {
       get: {
         tags: ['Powietrze (Air)'],

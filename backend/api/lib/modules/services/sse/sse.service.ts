@@ -11,7 +11,7 @@ import logger from '../../../utils/logger';
  * Zawiera informacje o domenie, typie zdarzenia, danych oraz znaczniku czasu.
  */
 interface SseEvent<T = unknown> {
-  domain: 'lights' | 'entrances' | 'air' | 'hardware' | 'api';
+  domain: 'lights' | 'entrances' | 'security' | 'air' | 'hardware' | 'api';
   event: string;
   data: T;
   timestamp: string;
@@ -59,7 +59,7 @@ class SseService {
   /**
    * Wysyła zdarzenie do wszystkich otwartych sesji SSE.
    *
-   * @param domain - Domena zdarzenia ('lights', 'entrances', 'air', 'hardware', 'api')
+   * @param domain - Domena zdarzenia ('lights', 'entrances', 'security', 'air', 'hardware', 'api')
    * @param event - Nazwa zdarzenia (np. 'light_updated')
    * @param data - Ładunek danych
    */

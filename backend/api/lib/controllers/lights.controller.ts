@@ -50,7 +50,7 @@ class LightsController implements Controller {
   private initializeRoutes(): void {
     this.router.get(`${this.path}/status/app`, auth, LightsLimiter, this.giveLightStatusToApp);
     this.router.get(`${this.path}/history`, auth, LightsLimiter, this.getLightHistory);
-    this.router.get(`${this.path}/energy`, auth, this.getLightEnergyStats);
+    this.router.get(`${this.path}/energy`, auth, LightsLimiter, this.getLightEnergyStats);
     this.router.get(`${this.path}/rules`, auth, LightsLimiter, this.getScheduleRules);
     this.router.get(`${this.path}/scenes`, auth, LightsLimiter, this.getLightScenes);
     this.router.post(`${this.path}/rules`, auth, LightsLimiter, this.createScheduleRule);
