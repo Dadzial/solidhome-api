@@ -77,7 +77,7 @@ describe('SecurityService', () => {
       const inDb = await SecurityModel.findOne({ name: 'motion_sensor' });
       expect(inDb!.state).toBe(1);
 
-      expect(mockHistoryService.addHistoryEntry).toHaveBeenCalledWith('motion_sensor', 1, userId);
+      expect(mockHistoryService.addHistoryEntry).not.toHaveBeenCalled();
       expect(mockMqttService.publish).toHaveBeenCalledWith('security/set', {
         name: 'motion_sensor',
         state: 1,
@@ -116,18 +116,31 @@ describe('SecurityService', () => {
   });
 
   describe('MQTT subscription (security)', () => {
-    it('should update motionState in DB and broadcast SSE when motion event arrives', async () => {
+    it('should update motionState, record history and broadcast SSE when motion changes (1 and 0)', async () => {
       expect(mockMqttService.subscribe).toHaveBeenCalledWith('security', expect.any(Function));
 
       await SecurityModel.updateOne({ name: 'motion_sensor' }, { state: 1 });
       await mqttCallback?.({ name: 'motion_sensor', motion: 1 });
 
-      const inDb = await SecurityModel.findOne({ name: 'motion_sensor' });
+      let inDb = await SecurityModel.findOne({ name: 'motion_sensor' });
       expect(inDb!.motionState).toBe(1);
+      expect(mockHistoryService.addHistoryEntry).toHaveBeenCalledWith('motion_sensor', 1);
       expect(mockSseService.broadcast).toHaveBeenCalledWith('security', 'security_updated', {
         name: 'motion_sensor',
         state: 1,
         motionState: 1,
+        room: 'garage',
+      });
+
+      await mqttCallback?.({ name: 'motion_sensor', motion: 0 });
+
+      inDb = await SecurityModel.findOne({ name: 'motion_sensor' });
+      expect(inDb!.motionState).toBe(0);
+      expect(mockHistoryService.addHistoryEntry).toHaveBeenCalledWith('motion_sensor', 0);
+      expect(mockSseService.broadcast).toHaveBeenCalledWith('security', 'security_updated', {
+        name: 'motion_sensor',
+        state: 1,
+        motionState: 0,
         room: 'garage',
       });
     });

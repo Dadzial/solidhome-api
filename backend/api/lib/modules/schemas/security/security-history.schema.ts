@@ -4,7 +4,7 @@ import { ISecurityHistory } from '../../models/security/security-history.model';
 /**
  * @const SecurityHistorySchema
  * @property {String} name - Nazwa czujnika lub elementu bezpieczeństwa (np. 'motion_sensor').
- * @property { 0 | 1 } state - Zarejestrowany stan: 0 (wyłączony) lub 1 (włączony).
+ * @property { 0 | 1 } state - Zarejestrowany stan detekcji ruchu: 0 (brak ruchu) lub 1 (wykryto ruch).
  * @property {Schema.Types.ObjectId} userId - Opcjonalny identyfikator użytkownika, który dokonał zmiany.
  * @property {Date} createdAt - Dokładny czas wystąpienia zdarzenia generowany przez timestamps.
  * @description Schemat Mongoose reprezentujący dziennik zdarzeń systemu bezpieczeństwa.

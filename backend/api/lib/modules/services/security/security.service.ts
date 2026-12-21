@@ -106,6 +106,7 @@ class SecurityService {
         if (sensor.motionState !== motion) {
           sensor.motionState = motion;
           await sensor.save();
+          await this.securityHistoryService.addHistoryEntry(name, motion);
 
           if (this.sseService) {
             this.sseService.broadcast('security', 'security_updated', {
@@ -162,7 +163,6 @@ class SecurityService {
         sensor.motionState = 0;
       }
       await sensor.save();
-      await this.securityHistoryService.addHistoryEntry(name, newState, userId);
 
       if (this.mqttService) {
         this.enqueueSecurityMqttPublish(name, newState);
