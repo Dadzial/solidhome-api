@@ -157,6 +157,10 @@ class UserController implements Controller {
           res.status(400).json({ error: 'Current password is required' });
           return;
         }
+        if (password === currentPassword) {
+          res.status(400).json({ error: 'New password must be different from current password' });
+          return;
+        }
 
         const isAuthorized = await this.passwordService.authorize(userId, currentPassword);
         if (!isAuthorized) {
